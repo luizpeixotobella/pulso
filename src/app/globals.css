@@ -758,3 +758,5 @@ main { padding-bottom: 40px; }
 .support-honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .support-admin .panel { margin-bottom: 24px; overflow-wrap: anywhere; }
 @media (max-width: 780px) { .support-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.retomada-art{margin:30px 0 0}.retomada-art img{display:block;width:100%;height:auto;border-radius:12px}.retomada-art figcaption{font-size:12px;color:var(--muted);margin-top:10px}.retomada-proposal{max-width:850px;margin:0 auto 35px}.retomada-proposal p{font-size:18px;line-height:1.85}.retomada-proposal h2{margin-top:34px}@media(max-width:650px){.retomada-proposal p{font-size:16px}.retomada-art{margin:24px 0 0}}

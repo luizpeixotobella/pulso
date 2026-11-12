@@ -1,31 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { LBArtesDiscovery } from "@/components/pulso-brand";
 import SoftwareStructuredData from "@/components/software-structured-data";
-
-export default function Home() {
-  return (
-    <main className="container landing-page">
-      <SoftwareStructuredData />
-      <section className="panel landing-hero">
-        <p className="section-kicker">Sinal humano · retorno real</p>
-        <h1>Uma rede social humana, segura e conectada ao SolOS.</h1>
-        <p>
-          Pulso é o espaço onde conversa, criatividade e agência continuam legíveis —
-          com regras claras, segurança por padrão e valor que volta para as pessoas.
-        </p>
-        <div className="action-row">
-          <Link className="btn primary" href="/timeline">Ver timeline · sem login</Link>
-          <Link className="btn primary" href="/solos/pulso">Conhecer o Pulso</Link>
-          <Link className="btn" href="/solos/pulso/regras">Ler as regras</Link>
-        </div>
-      </section>
-      <section className="panel landing-note">
-        <p>
-          Um produto LBArtes Luiz em integração com o SolOS. A identidade visual nasce
-          de um arco de proteção atravessado por um pulso: presença, ritmo e retorno.
-        </p>
-      </section>
-      <LBArtesDiscovery />
-    </main>
-  );
-}
+export default function Home(){return <main className="container landing-page"><SoftwareStructuredData/><section className="panel landing-hero"><p className="section-kicker">Arte · cultura · cotidiano · conversa</p><h1>O Pulso está de volta.<br/>A conversa continua.</h1><p>Um lugar para compartilhar referências, fazer perguntas e encontrar outras vozes. Leia a timeline sem conta; participe com cadastro, aceite das regras e revisão humana.</p><div className="action-row"><Link className="btn primary" href="/timeline">Ler a conversa · sem login</Link><Link className="btn" href="/nova-fase">Conhecer a nova proposta</Link><a className="btn" href="https://luiz-bella-artes.net/blog-alternativo">Blog Alternativo ↗</a></div><figure className="retomada-art"><Image src="/pulso/editorial/retomada-20261112.webp" alt="Ilustração simbólica de IA: um caderno, mãos e referências culturais convergem em um pulso de ideias." width={1536} height={1024} priority sizes="(max-width:700px) 90vw, 1000px"/><figcaption>Ilustração gerada por IA · imagem simbólica.</figcaption></figure></section><section className="panel landing-note"><h2>Uma ideia. Espaços diferentes.</h2><p>O Pulso acolhe as conversas. O Blog Alternativo dá fôlego aos textos. A loja LBArtes reúne estampas, livros e arte, com Colab55 para o Brasil e Zazzle para compras internacionais.</p><div className="action-row"><Link className="btn" href="/solos/pulso/entrar">Quero participar</Link><Link className="btn" href="/solos/pulso/regras">Conhecer as regras</Link></div><p>Cadastro independente para 17+. Confirmação de email e aceite das regras; posts e comentários passam por revisão humana.</p></section><LBArtesDiscovery/></main>;}

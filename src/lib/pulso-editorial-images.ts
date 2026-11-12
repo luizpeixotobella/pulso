@@ -1,6 +1,7 @@
 // Explicit, reviewed public illustrations. This is NOT a projection of private
 // media_path: private pilot/storage objects must never be exposed by this map.
 const illustrations: Record<string, { src: string; alt: string }> = {
+  "e8686462-f21f-4617-b003-1cba6f064e3d": { src: "/pulso/editorial/retomada-20261112.webp", alt: "Ilustração simbólica de IA: mãos compõem referências de arte, música e cotidiano ao redor de um caderno aberto e de um pulso luminoso." },
   "a65cdefc-8873-43a2-b461-6a9fa94398ad": {
     src: "/pulso/editorial/apoio-inutil-satira-20261105.webp",
     alt: "Sátira em ilustração de IA: patinho de borracha discursa em um palanque de papel higiênico no banheiro. Cartazes: Apoio absolutamente inútil; Sátira, evento fictício. Sem símbolos partidários.",
