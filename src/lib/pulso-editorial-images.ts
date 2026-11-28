@@ -32,6 +32,10 @@ export function getPulsoEditorialImage(postId: string, visibility: string | unde
 
 // Only commissioned, reviewed PUBLIC video. Never resolve private media_path.
 const videos: Record<string, { src: string; caption: string }> = {
+  "c2ea3f84-6ec8-4c9a-a05e-75273c4af1c0": {
+    src: "/pulso/editorial/sol-aurora-reel-pt-br.mp4",
+    caption: "Sol e Aurora, em 34 segundos. Rosto ilustrado, locução sintética em português brasileiro e legendas na tela. A captura mostra o Diário do Aurora 0.6 em QEMU.",
+  },
   "d8d5c148-70b1-4be8-95cd-0587c6b3f205": {
     src: "https://bkmzbbohunqkmcaeppqf.supabase.co/storage/v1/object/public/videos/ghost/evolucao-20261105/ghost-evolucao-kit-20261105.mp4",
     caption: "Ghost JI · episódio 2. Resposta real reconstituída graficamente; narração sintética Kokoro, ilustração de IA e resultados com limites identificados. Não é gravação da tela do notebook.",

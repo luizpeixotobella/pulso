@@ -34,3 +34,22 @@ for(const canInteract of [false,true]){
 const limited=renderToStaticMarkup(React.createElement(PostCard,{post:{...videoPost,visibility:'limited',imageUrl:null},canInteract:false}));
 assert.ok(!limited.includes('<video '));assert.ok(!limited.includes(video.src));
 console.log('PASS: commissioned video only on its public post; guest/member parity; no autoplay or eager fetch; AI poster; private/unknown IDs rejected');
+
+const solId='c2ea3f84-6ec8-4c9a-a05e-75273c4af1c0';
+const solImage=getPulsoEditorialImage(solId,'public');
+const solVideo=getPulsoEditorialVideo(solId,'public');
+assert.equal(solImage.screenshot,true);
+for(const visibility of ['limited','private',undefined]){
+ assert.equal(getPulsoEditorialImage(solId,visibility),null);
+ assert.equal(getPulsoEditorialVideo(solId,visibility),null);
+}
+assert.ok(fs.statSync('public'+solVideo.src).size>10000);
+const solMeta=await sharp('public'+solImage.src).metadata();
+assert.deepEqual([solMeta.width,solMeta.height,solMeta.exif],[1280,960,undefined]);
+for(const canInteract of [false,true]){
+ const post={...videoPost,id:solId,imageUrl:solImage.src,imageAlt:solImage.alt,imageGenerated:false,imageScreenshot:true};
+ const html=renderToStaticMarkup(React.createElement(PostCard,{post,canInteract}));
+ assert.equal((html.match(/<video /g)||[]).length,1);
+ assert.ok(html.includes(solVideo.src)&&html.includes('preload="none"'));
+ assert.ok(html.includes('Captura real')&&!html.includes('Ilustração gerada por IA'));
+}
