@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const plain = (post.body ?? "Converse no Pulso.").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
   const title = `${post.authorName} no Pulso: ${plain.slice(0, 90)}`;
   const description = plain.slice(0, 200);
-  const image = post.imageUrl ? { url: post.imageUrl, width: 1536, height: 1024, alt: post.imageAlt ?? "Ilustração do Pulso" } : { url: "/pulso-open-graph.png", width: 1200, height: 630, alt: "Pulso · converse com a gente" };
+  const image = post.imageUrl ? { url: post.imageUrl, width: post.imageScreenshot ? 1280 : 1536, height: post.imageScreenshot ? 960 : 1024, alt: post.imageAlt ?? "Ilustração do Pulso" } : { url: "/pulso-open-graph.png", width: 1200, height: 630, alt: "Pulso · converse com a gente" };
   return { title, description, alternates: { canonical: `/p/${post.id}` }, openGraph: { type: "article", title, description, url: `/p/${post.id}`, siteName: "Pulso · LBArtes Luiz", locale: "pt_BR", publishedTime: post.createdAt, images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image.url] } };
 }
 export default async function PublicPostPage({ params }: Props) {

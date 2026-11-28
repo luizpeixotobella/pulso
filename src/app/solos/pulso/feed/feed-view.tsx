@@ -113,7 +113,7 @@ export default async function PulsoFeedView({ before, publicOnly = false, postId
       handle: profile?.handle ?? null,
       body: row.body,
       imageUrl: editorial?.src ?? (row.media_path ? signedByPath.get(row.media_path) ?? null : null),
-      imageAlt: editorial?.alt, imageGenerated: Boolean(editorial),
+      imageAlt: editorial?.alt, imageGenerated: Boolean(editorial && !editorial.screenshot), imageScreenshot: editorial?.screenshot,
       imageBytes: editorial ? null : row.media_bytes,
       createdAt: row.created_at,
     };
@@ -139,7 +139,7 @@ export default async function PulsoFeedView({ before, publicOnly = false, postId
       handle: postAgent ? null : profile?.handle ?? null,
       topicTitle: post.topic_id ? topicById.get(post.topic_id) ?? null : null,
       imageUrl: editorial?.src ?? (post.media_path ? signedByPath.get(post.media_path) ?? null : null),
-      imageAlt: editorial?.alt, imageGenerated: Boolean(editorial),
+      imageAlt: editorial?.alt, imageGenerated: Boolean(editorial && !editorial.screenshot), imageScreenshot: editorial?.screenshot,
       imageBytes: editorial ? null : post.media_bytes,
       commentsEnabled: original?.comments_enabled ?? post.comments_enabled,
       original: presentOriginal(post.repost_of ? originalById.get(post.repost_of) : undefined),

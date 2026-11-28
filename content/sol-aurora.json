@@ -1,0 +1,4 @@
+{
+  "id": "c2ea3f84-6ec8-4c9a-a05e-75273c4af1c0",
+  "body": "Sol e SolOS Aurora: uma nova fase de laboratório.\n\nSol é a linguagem experimental. Aurora é o sistema em que ela começa a rodar. O primeiro módulo da Bancada em Sol foi testado em QEMU, sobre o Aurora 0.6 (i386): com aprovação, executa; com recusa, não executa. A validação de falhas também foi exercitada no mesmo kernel. A trilha Linux segue separada.\n\nO próximo passo é um editor de várias linhas em UTF-8, com gravação recuperável após interrupção. Windows, x86-64 nativo e uso diário ainda não estão validados. A imagem mostra o Diário do Aurora 0.6, não o novo editor.\n\nA partir de agora, os comunicados oficiais da LBArtes Luiz saem aqui no Pulso.\n\nRoadmap: https://luiz-bella-artes.net/roadmap\nAurora: https://github.com/luizpeixotobella/solos/tree/lab/solos-aurora/aurora\nContrato do Sol: https://github.com/luizpeixotobella/solos/tree/0213ef6/aurora/sol"
+}

@@ -51,7 +51,7 @@ async function loadPublicPulsoPosts(before?: string, postId?: string) {
     ...author(row), visibility: "public", own: false, topicTitle: null,
     imageUrl: getPulsoEditorialImage(row.id, "public")?.src ?? null,
     imageAlt: getPulsoEditorialImage(row.id, "public")?.alt,
-    imageGenerated: Boolean(getPulsoEditorialImage(row.id, "public")), imageBytes: null, original: null, commentsEnabled: row.comments_enabled,
+    imageGenerated: Boolean(getPulsoEditorialImage(row.id, "public") && !getPulsoEditorialImage(row.id, "public")?.screenshot), imageScreenshot: getPulsoEditorialImage(row.id, "public")?.screenshot, imageBytes: null, original: null, commentsEnabled: row.comments_enabled,
     ownReactions: [], reactions: Object.fromEntries(["like", "thoughtful", "curious", "respectful_disagree"].map(type => [type, (reactionsResult.data ?? []).filter(r => r.post_id === row.id && r.reaction_type === type).length])),
     comments: comments.filter(c => c.post_id === row.id).map(c => ({
       id: c.id, content: c.content, parentCommentId: c.parent_comment_id, depth: c.thread_depth,

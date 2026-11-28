@@ -1,5 +1,7 @@
 # Pulso · LBArtes Luiz
 
+O Pulso é o canal oficial da LBArtes Luiz. Veja [Sol e SolOS Aurora](docs/sol-aurora.md) para o anúncio, o roadmap e as fontes técnicas.
+
 Rede social humana, segura e conectada ao SolOS — agora organizada como um
 produto próprio da LBArtes Luiz.
 
