@@ -53,3 +53,19 @@ for(const canInteract of [false,true]){
  assert.ok(html.includes(solVideo.src)&&html.includes('preload="none"'));
  assert.ok(html.includes('Captura real')&&!html.includes('Ilustração gerada por IA'));
 }
+
+const auroraId='65e1959d-5ede-49e7-962d-caa61363051b';
+const auroraImage=getPulsoEditorialImage(auroraId,'public');
+assert.ok(auroraImage);
+for(const visibility of ['limited','private',undefined]) assert.equal(getPulsoEditorialImage(auroraId,visibility),null);
+const auroraMeta=await sharp('public'+auroraImage.src).metadata();
+assert.deepEqual([auroraMeta.format,auroraMeta.width,auroraMeta.height,auroraMeta.exif],['webp',448,576,undefined]);
+assert.ok(fs.statSync('public'+auroraImage.src).size<1048576);
+for(const canInteract of [false,true]){
+ const post={...videoPost,id:auroraId,imageUrl:auroraImage.src,imageAlt:auroraImage.alt,imageGenerated:true};
+ const html=renderToStaticMarkup(React.createElement(PostCard,{post,canInteract}));
+ assert.ok(html.includes(auroraImage.src)&&html.includes(auroraImage.alt));
+ assert.ok(html.includes('Ilustração gerada por IA'));
+ assert.equal((html.match(/<img /g)||[]).length,1);
+}
+console.log('PASS: Aurora fictional portrait is public-only, metadata-free, and available to guest/member');
