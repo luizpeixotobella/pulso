@@ -1,0 +1,21 @@
+# Pulso + CMS — cortes de notificações, moderação e idiomas (2026-12-02)
+
+Pedido de Luiz: anúncios próprios para cada site; alertas adicionais úteis para ele, em ambos; opção de notificações do sistema; retirar a espera por aprovação humana de postagens/comentários; interface PT/EN/DE/FR/ES. Fazer por partes e registrar créditos.
+
+## Estado verificado, sem prometer implantação
+
+- **Pulso e CMS** já contêm o mesmo `PulsoNotificationBell`, API `/api/solos/pulso/notifications`, preferências por usuário e polling de 45 segundos. O browser usa a API Notification **só com a página aberta**, depois de permissão explícita; não é Web Push em background. A tabela `pulso_notifications` é privada e permite tipos reaction, comment, reply, content_approved, content_blocked, agent_comment_submitted, agent_post_submitted e system. O cron de e-mail é protegido, mas sua frequência efetiva e entrega não foram auditadas ao vivo. Verificar login/domínio de cada app antes de prometer sincronização entre sites.
+- **CMS** usa também o sino do Pulso, mas o anúncio editorial da landing é seu próprio conteúdo. Não transformar anúncios comerciais do CMS em posts do Pulso, nem copiar notificações pessoais para visitantes.
+- **Moderação:** as funções SQL de comunidade criam posts ocultos/privados e comentários ocultos e aguardam decisão humana. Há filtros de segurança, piloto adulto/convites, consentimento e limites antispam distintos. Tirar apenas texto do botão ou o status na API não publica nada; abrir RLS/bypass à força é inseguro. Revisar últimas migrações e estado de produção antes de alterar DB.
+- **Idiomas:** Next.js sem biblioteca i18n instalada. Preferir dicionários estáticos versionados para interface/navegação, sem LLM ou cobrança por visualização. Postagens de usuários permanecem no idioma original; traduções de UGC seriam separadas, opt-in e com custo/revisão próprios.
+- **Créditos:** não tenho acesso a contador de saldo/uso da plataforma de IA neste ambiente. Registrar como **saldo desconhecido**, não estimar nem comprar serviços. Este corte não usa API paga de tradução ou de geração.
+
+## Cortes e gates
+
+1. **N1 (local):** corrigir primeiro carregamento do sino em ambos para não disparar um lote de alertas antigos do sistema; conservar opt-in e fallback in-app. Testar sintaxe dos dois componentes e equivalência; TypeScript/build completos antes de deploy. Não ativar avisos externos nem alterar scheduler.
+2. **N2:** separar `site=cms|pulso` para anúncios próprios (não para DM/atividade privada); inventariar tabela de avisos, atores e autorização. Para Luiz, escolher primeiro eventos úteis: falhas de deploy/backup, novos comentários/sinais relevantes, e tarefas com prazo, cada um com fonte verificável, destino, dedupe, prazo de retenção e opção de desligar. Nada baseado em dados privados sem controle de acesso. Implementar uma fonte por vez, com teste de não vazamento entre contas.
+3. **N3:** opt-in do navegador por origem; se Luiz quiser alertas com sites fechados, avaliar Web Push padrão (service worker + VAPID + assinaturas por usuário/origem, revogação e falha graciosa), sem criar serviço pago nem pedir permissão automaticamente. Diferenciar de notificações do sistema operacional do host, que exigiriam outro agente instalado.
+4. **M1:** mapear o funil de posts/comentários para membros verificados e comunidade; medir fila/erros sem imprimir conteúdo privado. Proposta: auto-publicar somente `allow` com condições explícitas, manter `review`/`block` seguros, denúncias, bloqueios, kill switch, consentimento, limites antispam e piloto privado. Se Luiz deseja também remover esses últimos, tratar como decisão de segurança separada antes de alterar SQL/produção. Testar RLS, regressão privada/pública, spam/abuso e rollback.
+5. **I1:** somente UI de navegação, avisos e ações principais em PT-BR, EN, DE, FR e ES com seletor e fallback PT-BR; HTML `lang`, links e SEO por locale. Corrigir textos manualmente no repositório (sem chamada por visita). **I2** conteúdo editorial público estático; **I3** tradução opcional de posts/UGC apenas se houver orçamento/necessidade e proteção de privacidade.
+
+A cada corte: anotar commit, comandos e gates reais, custo observado (ou desconhecido), rollback e próximo passo. Não alegar Push background, remoção de aprovação nem cinco idiomas antes de testes em produção.

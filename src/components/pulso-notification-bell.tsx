@@ -23,6 +23,7 @@ export default function PulsoNotificationBell() {
   const [preferences, setPreferences] = useState<Preferences>(defaults);
   const [busy, setBusy] = useState(false);
   const seenRef = useRef(new Set<string>());
+  const initializedRef = useRef(false);
 
   const load = useCallback(async () => {
     const response = await fetch("/api/solos/pulso/notifications?limit=20", { cache: "no-store" });
@@ -30,11 +31,17 @@ export default function PulsoNotificationBell() {
     const data = await response.json() as { notifications: NotificationItem[]; preferences: Preferences };
     setItems(data.notifications);
     setPreferences(data.preferences);
-    if (data.preferences.browser_enabled && "Notification" in window && Notification.permission === "granted") {
+    // On first load, establish a baseline: previously unread items are not new OS alerts.
+    // Permission is opt-in and remains separate for each site's origin.
+    if (initializedRef.current && data.preferences.browser_enabled && "Notification" in window && Notification.permission === "granted") {
       const fresh = data.notifications.filter((item) => !item.read_at && !seenRef.current.has(item.id));
-      fresh.slice(0, 2).forEach((item) => new Notification(item.title, { body: item.body, tag: item.id }));
+      fresh.slice(0, 2).forEach((item) => {
+        try { new Notification(item.title, { body: item.body, tag: item.id }); }
+        catch { /* Keep the in-app notification when OS delivery is unsupported. */ }
+      });
     }
     data.notifications.forEach((item) => seenRef.current.add(item.id));
+    initializedRef.current = true;
   }, []);
 
   useEffect(() => {
