@@ -69,3 +69,12 @@ for(const canInteract of [false,true]){
  assert.equal((html.match(/<img /g)||[]).length,1);
 }
 console.log('PASS: Aurora fictional portrait is public-only, metadata-free, and available to guest/member');
+
+const conflictPostId='768d7e35-00e0-4765-8140-68d42ea013d5';
+const conflictImage=getPulsoEditorialImage(conflictPostId,'public');
+assert.ok(conflictImage);
+assert.equal(getPulsoEditorialImage(conflictPostId,'private'),null);
+const conflictMeta=await sharp('public'+conflictImage.src).metadata();
+assert.deepEqual([conflictMeta.format,conflictMeta.width,conflictMeta.height,conflictMeta.exif],['webp',1536,864,undefined]);
+assert.ok(fs.statSync('public'+conflictImage.src).size<1048576);
+console.log('PASS: conflict editorial image public-only and metadata-free');

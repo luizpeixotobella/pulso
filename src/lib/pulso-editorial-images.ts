@@ -1,6 +1,7 @@
 // Explicit, reviewed public illustrations. This is NOT a projection of private
 // media_path: private pilot/storage objects must never be exposed by this map.
 const illustrations: Record<string, { src: string; alt: string; screenshot?: boolean }> = {
+  "768d7e35-00e0-4765-8140-68d42ea013d5": { src: "/pulso/editorial/aurora-conflito-20261202.webp", alt: "Arte gráfica simbólica com o logotipo SolOS Just Intelligent: o Aurora bloqueia o salvamento de um rascunho obsoleto; teste em VM, não captura de tela." },
   "65e1959d-5ede-49e7-962d-caa61363051b": { src: "/pulso/editorial/aurora-rascunhos-20261130.webp", alt: "Retrato fictício gerado por IA: mulher adulta em ateliê de tecnologia, sob luz quente. Imagem simbólica dos bastidores de Aurora e Sol, não registro documental." },
   "c2ea3f84-6ec8-4c9a-a05e-75273c4af1c0": { src: "/pulso/editorial/sol-aurora.webp", screenshot: true, alt: "Captura do Diário do SolOS Aurora 0.6, em máquina virtual QEMU." },
   "e8686462-f21f-4617-b003-1cba6f064e3d": { src: "/pulso/editorial/retomada-20261112.webp", alt: "Ilustração simbólica de IA: mãos compõem referências de arte, música e cotidiano ao redor de um caderno aberto e de um pulso luminoso." },
