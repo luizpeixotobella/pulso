@@ -19,3 +19,9 @@ Pedido de Luiz: anúncios próprios para cada site; alertas adicionais úteis pa
 5. **I1:** somente UI de navegação, avisos e ações principais em PT-BR, EN, DE, FR e ES com seletor e fallback PT-BR; HTML `lang`, links e SEO por locale. Corrigir textos manualmente no repositório (sem chamada por visita). **I2** conteúdo editorial público estático; **I3** tradução opcional de posts/UGC apenas se houver orçamento/necessidade e proteção de privacidade.
 
 A cada corte: anotar commit, comandos e gates reais, custo observado (ou desconhecido), rollback e próximo passo. Não alegar Push background, remoção de aprovação nem cinco idiomas antes de testes em produção.
+
+## Continuação N1 — validação local
+
+- Cada lockfile foi instalado em pasta temporária separada com `npm ci --offline --ignore-scripts --no-audit --no-fund`; snapshots limpos dos commits `8301d22` e `fd14a8f` passaram por `tsc --noEmit --incremental false` e `npm run build` com placeholders públicos. Os worktrees/dependências preexistentes não foram substituídos. Os builds não foram isolados da rede pelo sistema operacional.
+- Teste de componente `tests/notification-bell-baseline.cjs`: executa o código real do componente com hooks e APIs do navegador simulados. Passou em Pulso e CMS: itens antigos na primeira carga, novo item, repetição, preferência desativada, permissão negada, exceção da API Notification e resposta HTTP malsucedida. Exemplo: `node tests/notification-bell-baseline.cjs src/components/pulso-notification-bell.tsx ../cms-sol-aurora/lbartes-cms/src/components/pulso-notification-bell.tsx` (com dependências íntegras).
+- Este teste **não é E2E em navegador**: ainda faltam validação de renderização, interação, permissões e entrega reais por origem, idealmente com contas/dados de teste; nenhum deploy realizado. Rollback local: reverter os commits N1 em cada repositório, sem tocar dados ou configurações.
