@@ -22,13 +22,17 @@ export default function PulsoNotificationBell() {
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(defaults);
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
   const seenRef = useRef(new Set<string>());
   const initializedRef = useRef(false);
 
   const load = useCallback(async () => {
-    const response = await fetch("/api/solos/pulso/notifications?limit=20", { cache: "no-store" });
-    if (!response.ok) return;
-    const data = await response.json() as { notifications: NotificationItem[]; preferences: Preferences };
+    let data: { notifications: NotificationItem[]; preferences: Preferences };
+    try {
+      const response = await fetch("/api/solos/pulso/notifications?limit=20", { cache: "no-store" });
+      if (!response.ok) return;
+      data = await response.json() as typeof data;
+    } catch { return; }
     setItems(data.notifications);
     setPreferences(data.preferences);
     // On first load, establish a baseline: previously unread items are not new OS alerts.
@@ -55,30 +59,60 @@ export default function PulsoNotificationBell() {
   async function savePreferences(next: Partial<Preferences>) {
     const merged = { ...preferences, ...next };
     setBusy(true);
-    const response = await fetch("/api/solos/pulso/notifications", {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ preferences: {
-        browserEnabled: merged.browser_enabled,
-        emailEnabled: merged.email_enabled,
-        emailFrequency: merged.email_frequency,
-      } }),
-    });
-    setBusy(false);
-    if (response.ok) setPreferences(merged);
+    setMessage("");
+    try {
+      const response = await fetch("/api/solos/pulso/notifications", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ preferences: {
+          browserEnabled: merged.browser_enabled,
+          emailEnabled: merged.email_enabled,
+          emailFrequency: merged.email_frequency,
+        } }),
+      });
+      if (!response.ok) throw new Error("preference_not_saved");
+      setPreferences(merged);
+      return true;
+    } catch {
+      setMessage("Não foi possível salvar a preferência. Tente novamente.");
+      return false;
+    } finally {
+      setBusy(false);
+    }
   }
 
-  async function enableBrowser() {
-    if (!("Notification" in window)) return;
-    const permission = await Notification.requestPermission();
-    await savePreferences({ browser_enabled: permission === "granted" });
+  async function toggleBrowser() {
+    if (preferences.browser_enabled) {
+      await savePreferences({ browser_enabled: false });
+      return;
+    }
+    if (!("Notification" in window)) {
+      setMessage("Este navegador não oferece notificações. O sino continua disponível.");
+      return;
+    }
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setMessage("Permissão não concedida neste navegador. O sino continua disponível.");
+        return;
+      }
+      await savePreferences({ browser_enabled: true });
+    } catch {
+      setMessage("Não foi possível solicitar permissão. O sino continua disponível.");
+    }
   }
 
   async function markAllRead() {
-    await fetch("/api/solos/pulso/notifications", {
-      method: "PATCH", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ markAllRead: true }),
-    });
-    setItems((current) => current.map((item) => ({ ...item, read_at: item.read_at ?? new Date().toISOString() })));
+    setMessage("");
+    try {
+      const response = await fetch("/api/solos/pulso/notifications", {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ markAllRead: true }),
+      });
+      if (!response.ok) throw new Error("mark_read_failed");
+      setItems((current) => current.map((item) => ({ ...item, read_at: item.read_at ?? new Date().toISOString() })));
+    } catch {
+      setMessage("Não foi possível marcar como lidas. Tente novamente.");
+    }
   }
 
   return (
@@ -100,9 +134,11 @@ export default function PulsoNotificationBell() {
           </div>
           <hr style={{ borderColor: "var(--stroke)", margin: "16px 0" }} />
           <p className="section-kicker">Como avisar</p>
+          {message ? <p role="status">{message}</p> : null}
+          <p style={{ color: "var(--muted)", fontSize: 12 }}>Alertas do navegador funcionam apenas com o site aberto. A permissão é específica deste site; a preferência é compartilhada com sua conta.</p>
           <div style={{ display: "grid", gap: 8 }}>
-            <button className="btn" type="button" disabled={busy} onClick={enableBrowser}>
-              {preferences.browser_enabled ? "Notificações do navegador ativadas" : "Permitir notificações neste navegador"}
+            <button className="btn" type="button" disabled={busy} onClick={toggleBrowser}>
+              {preferences.browser_enabled ? "Desativar notificações do navegador" : "Permitir notificações neste navegador"}
             </button>
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={preferences.email_enabled} disabled={busy} onChange={(event) => void savePreferences({ email_enabled: event.target.checked, email_frequency: event.target.checked ? "daily" : "off" })} />

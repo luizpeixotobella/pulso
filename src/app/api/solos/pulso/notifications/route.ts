@@ -60,15 +60,17 @@ export async function PATCH(request: Request) {
   const admin = createAdminClient();
 
   if (body.markAllRead) {
-    await admin.from("pulso_notifications")
+    const { error } = await admin.from("pulso_notifications")
       .update({ read_at: new Date().toISOString() })
       .eq("recipient_user_id", user.id)
       .is("read_at", null);
+    if (error) return NextResponse.json({ error: "mark_read_failed" }, { status: 503 });
   } else if (body.notificationId) {
-    await admin.from("pulso_notifications")
+    const { error } = await admin.from("pulso_notifications")
       .update({ read_at: new Date().toISOString() })
       .eq("recipient_user_id", user.id)
       .eq("id", body.notificationId);
+    if (error) return NextResponse.json({ error: "mark_read_failed" }, { status: 503 });
   }
 
   if (body.preferences) {
