@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { COMMUNITY_NOTICE, COMMUNITY_POLICY_VERSION } from "@/lib/pulso-community-policy";
 import { createClient } from "@/lib/supabase/browser";
@@ -8,6 +9,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function SignupForm({ nextPath = "/" }: { nextPath?: string }) {
+  const { t } = useI18n();
+
   const router = useRouter();
   const safeNextPath = safeAuthNext(nextPath);
   const [loading, setLoading] = useState(false);
@@ -38,10 +41,10 @@ export default function SignupForm({ nextPath = "/" }: { nextPath?: string }) {
         router.push(safeNextPath);
         router.refresh();
       } else {
-        setMessage("Confira seu email e o spam. Depois da confirmação, entre para continuar.");
+        setMessage(t("Confira seu email e o spam. Depois da confirmação, entre para continuar."));
       }
     } catch {
-      setError("A conexão falhou. Tente novamente; se a conta já existir, use Entrar.");
+      setError(t("A conexão falhou. Tente novamente; se a conta já existir, use Entrar."));
     } finally {
       setLoading(false);
     }
@@ -49,15 +52,15 @@ export default function SignupForm({ nextPath = "/" }: { nextPath?: string }) {
 
   return (
     <form action={onSubmit}>
-      <label>Email<input type="email" name="email" autoComplete="email" required /></label>
-      <label>Senha<input type="password" name="password" autoComplete="new-password" minLength={6} required /></label>
-      <label>Apelido de cadastro (opcional, não publicado automaticamente)<input type="text" name="display_name" autoComplete="nickname" /></label>
-      <label className="consent-checkbox"><input type="checkbox" name="community_acceptance" required /><span>{COMMUNITY_NOTICE} <Link href="/solos/pulso/regras">Ler regras</Link> · <Link href="/privacy-policy">Privacidade</Link></span></label>
-      <p>Até 16 anos: é necessário vínculo com responsável; esse fluxo ainda não está disponível. Não declare uma idade diferente da sua.</p>
+      <label>{t("Email")}<input type="email" name="email" autoComplete="email" required /></label>
+      <label>{t("Senha")}<input type="password" name="password" autoComplete="new-password" minLength={6} required /></label>
+      <label>{t("Apelido de cadastro (opcional, não publicado automaticamente)")}<input type="text" name="display_name" autoComplete="nickname" /></label>
+      <label className="consent-checkbox"><input type="checkbox" name="community_acceptance" required /><span>{t(COMMUNITY_NOTICE)} <Link href="/solos/pulso/regras">{t("Ler regras")}</Link> · <Link href="/privacy-policy">{t("Privacidade")}</Link></span></label>
+      <p>{t("Até 16 anos: é necessário vínculo com responsável; esse fluxo ainda não está disponível. Não declare uma idade diferente da sua.")}</p>
       <button className="btn primary" type="submit" disabled={loading}>
-        {loading ? "Criando conta..." : "Criar conta"}
+        {loading ? t("Criando conta...") : t("Criar conta")}
       </button>
-      <div style={{ marginTop: 12 }}><Link className="btn" href={`/login?next=${encodeURIComponent(safeNextPath)}`}>Já tenho conta</Link></div>
+      <div style={{ marginTop: 12 }}><Link className="btn" href={`/login?next=${encodeURIComponent(safeNextPath)}`}>{t("Já tenho conta")}</Link></div>
       {error ? <p role="alert" style={{ color: "#ff9ea8" }}>{error}</p> : null}
       {message ? <p role="status" style={{ color: "#9ff7c2" }}>{message}</p> : null}
     </form>

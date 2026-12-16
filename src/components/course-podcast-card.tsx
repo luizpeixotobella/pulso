@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 type CoursePodcastCardProps = {
   title: string;
   description: string;
@@ -5,12 +6,14 @@ type CoursePodcastCardProps = {
   type?: string;
 };
 
-export default function CoursePodcastCard({
+export default async function CoursePodcastCard({
   title,
   description,
   src,
   type = "audio/mpeg",
 }: CoursePodcastCardProps) {
+  const { t } = await getI18n();
+
   return (
     <div
       style={{
@@ -38,16 +41,16 @@ export default function CoursePodcastCard({
           textTransform: "uppercase",
         }}
       >
-        Podcast neural LBArtes
+        {t("Podcast neural LBArtes")}
       </span>
       <h3 style={{ marginTop: 0 }}>{title}</h3>
       <p style={{ marginTop: 0 }}>{description}</p>
       <audio controls preload="metadata" style={{ width: "100%" }}>
         <source src={src} type={type} />
-        Seu navegador não suporta reprodução de áudio.
+        {t("Seu navegador não suporta reprodução de áudio.")}
       </audio>
       <p style={{ margin: "10px 0 0", color: "var(--muted)", fontSize: 12 }}>
-        Roteiro LBArtes × Luigi · voz neural Kokoro-82M · português brasileiro
+        {t("Roteiro LBArtes × Luigi · voz neural Kokoro-82M · português brasileiro")}
       </p>
     </div>
   );

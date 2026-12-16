@@ -1,9 +1,12 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/browser";
 
 export default function LogoutButton() {
+  const { t } = useI18n();
+
   const router = useRouter();
 
   async function handleLogout() {
@@ -15,7 +18,7 @@ export default function LogoutButton() {
 
   return (
     <button className="btn" type="button" onClick={handleLogout}>
-      Sair
+      {t("Sair")}
     </button>
   );
 }

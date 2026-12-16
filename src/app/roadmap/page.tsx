@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 
 export const metadata = {
@@ -14,16 +15,18 @@ const roadmap = [
   ["Gate comercial · portfólio", "Consolidar Pulso, SolOS e LBArtes CMS como projetos demonstráveis antes de anunciar serviços publicamente."],
 ] as const;
 
-export default function RoadmapPage() {
+export default async function RoadmapPage() {
+  const { t } = await getI18n();
+
   return (
     <main className="container">
       <section className="panel" style={{ marginBottom: 16 }}>
-        <p className="section-kicker">Roadmap público do Pulso</p>
-        <h1>Do deploy comprovado aos próximos gates reais</h1>
-        <p>Este mapa separa o que já está live do que ainda depende de validação humana, integração e decisão comercial.</p>
+        <p className="section-kicker">{t("Roadmap público do Pulso")}</p>
+        <h1>{t("Do deploy comprovado aos próximos gates reais")}</h1>
+        <p>{t("Este mapa separa o que já está live do que ainda depende de validação humana, integração e decisão comercial.")}</p>
         <div className="action-row" style={{ marginTop: 14 }}>
-          <Link className="btn primary" href="/solos/pulso">Voltar ao Pulso</Link>
-          <Link className="btn" href="/solos/pulso/regras">Ler regras</Link>
+          <Link className="btn primary" href="/solos/pulso">{t("Voltar ao Pulso")}</Link>
+          <Link className="btn" href="/solos/pulso/regras">{t("Ler regras")}</Link>
         </div>
       </section>
       <section className="grid">

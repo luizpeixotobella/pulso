@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -24,6 +25,8 @@ function timeLabel(value: string) {
 }
 
 export default function ForumThread({ threadSlug }: { threadSlug: string }) {
+  const { t } = useI18n();
+
   const supabase = useMemo(() => createClient(), []);
   const [entries, setEntries] = useState<ForumEntry[]>([]);
   const [content, setContent] = useState("");
@@ -112,28 +115,27 @@ export default function ForumThread({ threadSlug }: { threadSlug: string }) {
     <section className="panel" style={{ marginTop: 16 }}>
       <div className="section-head">
         <div>
-          <p className="section-kicker">Arena pública</p>
-          <h2>Comentários, réplicas e contra-argumentos</h2>
+          <p className="section-kicker">{t("Arena pública")}</p>
+          <h2>{t("Comentários, réplicas e contra-argumentos")}</h2>
         </div>
         <button className="btn" type="button" onClick={loadEntries}>
-          Atualizar
+          {t("Atualizar")}
         </button>
       </div>
 
       {currentDisplayName ? (
         <p>
-          Você está participando como <strong>{currentDisplayName}</strong>. O objetivo aqui é amadurecer a tese em
-          público, não vencer no grito.
+          {t("Você está participando como")} <strong>{currentDisplayName}</strong>{t(". O objetivo aqui é amadurecer a tese em público, não vencer no grito.")}
         </p>
       ) : (
         <div className="comment-card" style={{ marginTop: 10 }}>
-          <p style={{ marginTop: 0 }}>Entre com sua conta para comentar, replicar e acompanhar sua participação no fórum.</p>
+          <p style={{ marginTop: 0 }}>{t("Entre com sua conta para comentar, replicar e acompanhar sua participação no fórum.")}</p>
           <div className="action-row">
             <Link className="btn primary" href="/login">
-              Entrar
+              {t("Entrar")}
             </Link>
             <Link className="btn" href="/cadastro">
-              Criar conta
+              {t("Criar conta")}
             </Link>
           </div>
         </div>
@@ -142,28 +144,28 @@ export default function ForumThread({ threadSlug }: { threadSlug: string }) {
       {currentDisplayName ? (
         <form onSubmit={onSubmit} className="comment-form">
           <label>
-            {replyParentId ? "Sua réplica" : "Seu comentário"}
+            {replyParentId ? t("Sua réplica") : t("Seu comentário")}
             <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={5} maxLength={1200} required />
           </label>
           {replyParentId ? (
             <div className="action-row">
-              <span style={{ color: "var(--accent-2)", alignSelf: "center" }}>Respondendo a um comentário existente.</span>
+              <span style={{ color: "var(--accent-2)", alignSelf: "center" }}>{t("Respondendo a um comentário existente.")}</span>
               <button className="btn" type="button" onClick={() => setReplyParentId(null)}>
-                Cancelar réplica
+                {t("Cancelar réplica")}
               </button>
             </div>
           ) : null}
           <button className="btn primary" type="submit" disabled={sending}>
-            {sending ? "Publicando..." : replyParentId ? "Publicar réplica" : "Publicar comentário"}
+            {sending ? t("Publicando...") : replyParentId ? "Publicar réplica" : "Publicar comentário"}
           </button>
         </form>
       ) : null}
 
       {errorMsg ? <p style={{ color: "#ff9ea8", marginTop: 10 }}>{errorMsg}</p> : null}
-      {loading ? <p>Carregando arena...</p> : null}
+      {loading ? <p>{t("Carregando arena...")}</p> : null}
 
       <div style={{ marginTop: 16, display: "grid", gap: 12 }}>
-        {!loading && roots.length === 0 ? <p>A arena ainda está vazia. O primeiro movimento pode ser seu.</p> : null}
+        {!loading && roots.length === 0 ? <p>{t("A arena ainda está vazia. O primeiro movimento pode ser seu.")}</p> : null}
         {roots.map((entry) => (
           <article key={entry.id} className="comment-card">
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
@@ -174,7 +176,7 @@ export default function ForumThread({ threadSlug }: { threadSlug: string }) {
             {currentDisplayName ? (
               <div className="action-row" style={{ marginTop: 8 }}>
                 <button className="btn" type="button" onClick={() => setReplyParentId(entry.id)}>
-                  Responder
+                  {t("Responder")}
                 </button>
               </div>
             ) : null}

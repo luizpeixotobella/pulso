@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import Link from "next/link";
 import { FormEvent, useEffect, useMemo, useState } from "react";
@@ -12,6 +13,8 @@ type Comment = {
 };
 
 export default function PostEngagement({ postId }: { postId: string }) {
+  const { t } = useI18n();
+
   const supabase = useMemo(() => createClient(), []);
   const [likes, setLikes] = useState(0);
   const [liked, setLiked] = useState(false);
@@ -145,12 +148,12 @@ export default function PostEngagement({ postId }: { postId: string }) {
   return (
     <section className="panel" style={{ marginTop: 16 }}>
       <div className="engagement-head">
-        <h2>Gostou desse post?</h2>
+        <h2>{t("Gostou desse post?")}</h2>
         <button
           className={`like-btn ${liked ? "liked" : ""}`}
           onClick={onLike}
           type="button"
-          aria-label="Curtir post"
+          aria-label={t("Curtir post")}
           disabled={liking || loadingAuth}
         >
           <span aria-hidden>❤️</span>
@@ -159,41 +162,41 @@ export default function PostEngagement({ postId }: { postId: string }) {
       </div>
 
       {loadingAuth ? (
-        <p style={{ color: "var(--muted)", marginTop: 8 }}>Carregando sua sessão...</p>
+        <p style={{ color: "var(--muted)", marginTop: 8 }}>{t("Carregando sua sessão...")}</p>
       ) : !isLoggedIn ? (
         <p style={{ color: "var(--muted)", marginTop: 8 }}>
-          Entre com sua conta para curtir este post e registrar sua participação.
+          {t("Entre com sua conta para curtir este post e registrar sua participação.")}
         </p>
       ) : liked ? (
-        <p style={{ color: "var(--muted)", marginTop: 8 }}>Você já curtiu este post.</p>
+        <p style={{ color: "var(--muted)", marginTop: 8 }}>{t("Você já curtiu este post.")}</p>
       ) : null}
 
       {likeErrorMsg ? <p style={{ color: "#ff9ea8", marginTop: 10 }}>{likeErrorMsg}</p> : null}
 
-      <h3 style={{ marginTop: 20 }}>Comentários</h3>
+      <h3 style={{ marginTop: 20 }}>{t("Comentários")}</h3>
 
       {currentDisplayName ? (
         <form onSubmit={onCommentSubmit} className="comment-form">
           <p style={{ margin: 0 }}>
-            Comentando como <strong>{currentDisplayName}</strong>
+            {t("Comentando como")} <strong>{currentDisplayName}</strong>
           </p>
           <label>
-            Seu comentario
+            {t("Seu comentario")}
             <textarea value={content} onChange={(e) => setContent(e.target.value)} rows={4} maxLength={500} required />
           </label>
           <button className="btn primary" type="submit" disabled={sending}>
-            {sending ? "Enviando..." : "Comentar"}
+            {sending ? t("Enviando...") : t("Comentar")}
           </button>
         </form>
       ) : (
         <div className="comment-card" style={{ marginTop: 10 }}>
-          <p style={{ marginTop: 0 }}>Entre com sua conta para comentar e registrar sua participação no fórum.</p>
+          <p style={{ marginTop: 0 }}>{t("Entre com sua conta para comentar e registrar sua participação no fórum.")}</p>
           <div className="action-row">
             <Link className="btn primary" href="/login">
-              Entrar
+              {t("Entrar")}
             </Link>
             <Link className="btn" href="/cadastro">
-              Criar conta
+              {t("Criar conta")}
             </Link>
           </div>
         </div>
@@ -202,7 +205,7 @@ export default function PostEngagement({ postId }: { postId: string }) {
       {errorMsg ? <p style={{ color: "#ff9ea8", marginTop: 10 }}>{errorMsg}</p> : null}
 
       <div style={{ marginTop: 16, display: "grid", gap: 10 }}>
-        {comments.length === 0 ? <p>Ainda sem comentarios. Seja o primeiro!</p> : null}
+        {comments.length === 0 ? <p>{t("Ainda sem comentarios. Seja o primeiro!")}</p> : null}
         {comments.map((comment) => (
           <article key={comment.id} className="comment-card">
             <strong>{comment.author_name}</strong>
