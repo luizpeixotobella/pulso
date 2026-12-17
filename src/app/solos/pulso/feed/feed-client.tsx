@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -42,15 +43,19 @@ function formatBytes(bytes: number | null) {
 }
 
 function PulsoImage({ url, bytes, alt, generated = false, screenshot = false }: { url: string; bytes: number | null; alt?: string; generated?: boolean; screenshot?: boolean }) {
+  const { t } = useI18n();
+
   return (
     <figure style={{ margin: "14px 0 0" }}>
       <Image src={url} alt={alt ?? "Imagem compartilhada no Pulso"} width={screenshot ? 1280 : generated ? 1536 : 1200} height={screenshot ? 960 : generated ? 1024 : 1200} unoptimized style={{ width: "100%", height: "auto", maxHeight: 720, objectFit: "contain", borderRadius: 16, background: "rgba(0,0,0,.18)" }} />
-      <figcaption style={{ color: "var(--muted)", fontSize: 12, marginTop: 6 }}>{screenshot ? "Captura real · Aurora 0.6 em QEMU" : generated ? "Ilustração gerada por IA · imagem simbólica, não registro documental" : `WebP privado · ${formatBytes(bytes)} · metadados removidos`}</figcaption>
+      <figcaption style={{ color: "var(--muted)", fontSize: 12, marginTop: 6 }}>{screenshot ? t("Captura real · Aurora 0.6 em QEMU") : generated ? "Ilustração gerada por IA · imagem simbólica, não registro documental" : `WebP privado · ${formatBytes(bytes)} · metadados removidos`}</figcaption>
     </figure>
   );
 }
 
 function CommentThread({ comments, parentId = null, onReply }: { comments: PulsoFeedComment[]; parentId?: string | null; onReply?: (comment: PulsoFeedComment) => void }) {
+  const { t, locale } = useI18n();
+
   return (
     <div style={{ display: "grid", gap: 8 }}>
       {comments.filter((comment) => comment.parentCommentId === parentId).map((comment) => (
@@ -58,11 +63,11 @@ function CommentThread({ comments, parentId = null, onReply }: { comments: Pulso
           <article className="comment-card">
             <div className="section-head">
               <strong>{comment.authorName}{comment.handle ? ` · @${comment.handle}` : ""}</strong>
-              <small>{new Date(comment.createdAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</small>
+              <small>{new Date(comment.createdAt).toLocaleString(locale, { timeZone: "America/Sao_Paulo" })}</small>
             </div>
-            {comment.agentDisclosure ? <p style={{ color: "var(--accent-2)", fontSize: 12, margin: "4px 0" }}>◇ {comment.agentDisclosure} · comentário patrocinado por adulto responsável</p> : null}
+            {comment.agentDisclosure ? <p style={{ color: "var(--accent-2)", fontSize: 12, margin: "4px 0" }}>◇ {comment.agentDisclosure} {t("· comentário patrocinado por adulto responsável")}</p> : null}
             <p style={{ whiteSpace: "pre-wrap" }}>{comment.content}</p>
-            {onReply && comment.depth < 3 ? <button className="btn" type="button" onClick={() => onReply(comment)}>Responder</button> : comment.depth >= 3 ? <small>Profundidade máxima da conversa.</small> : null}
+            {onReply && comment.depth < 3 ? <button className="btn" type="button" onClick={() => onReply(comment)}>{t("Responder")}</button> : comment.depth >= 3 ? <small>{t("Profundidade máxima da conversa.")}</small> : null}
           </article>
           <CommentThread comments={comments} parentId={comment.id} onReply={onReply} />
         </div>
@@ -76,6 +81,8 @@ export function postPermalink(id: string, isPublic: boolean) {
 }
 
 export function PostShare({ id, isPublic }: { id: string; isPublic: boolean }) {
+  const { t } = useI18n();
+
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState("");
   const panelId = useId();
@@ -102,16 +109,18 @@ export function PostShare({ id, isPublic }: { id: string; isPublic: boolean }) {
     ["LinkedIn", `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`],
   ];
   return <div className="post-share">
-    <button className="btn" type="button" aria-expanded={open} aria-controls={panelId} onClick={() => { setOpen(!open); setStatus(""); }}>{isPublic ? "↗ Compartilhar" : "🔒 Link restrito"}</button>
+    <button className="btn" type="button" aria-expanded={open} aria-controls={panelId} onClick={() => { setOpen(!open); setStatus(""); }}>{isPublic ? t("↗ Compartilhar") : t("🔒 Link restrito")}</button>
     {open ? <div id={panelId} className="share-panel">
-      {!isPublic ? <p>Este post é privado. Copiar o link não abre seu conteúdo para outras pessoas.</p> : <><p>Chame mais gente para esta conversa pública.</p><div className="action-row"><button className="btn" type="button" onClick={nativeShare}>Mais aplicativos…</button>{networks.map(([label, href]) => <a className="btn" key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}</div></>}
-      <div className="share-copy"><label>Link {isPublic ? "da publicação" : "restrito"}<input type="text" readOnly value={url} onFocus={event => event.target.select()} /></label><button className="btn primary" type="button" onClick={copy}>Copiar link</button></div>
+      {!isPublic ? <p>{t("Este post é privado. Copiar o link não abre seu conteúdo para outras pessoas.")}</p> : <><p>{t("Chame mais gente para esta conversa pública.")}</p><div className="action-row"><button className="btn" type="button" onClick={nativeShare}>{t("Mais aplicativos…")}</button>{networks.map(([label, href]) => <a className="btn" key={label} href={href} target="_blank" rel="noopener noreferrer">{label}</a>)}</div></>}
+      <div className="share-copy"><label>{t("Link")} {isPublic ? t("da publicação") : t("restrito")}<input type="text" readOnly value={url} onFocus={event => event.target.select()} /></label><button className="btn primary" type="button" onClick={copy}>{t("Copiar link")}</button></div>
     </div> : null}
     {status ? <p className="share-status" role="status">{status}</p> : null}
   </div>;
 }
 
 export function PostCard({ post, canInteract, onMessage = () => {}, readOnly = false, allowRepost = true }: { post: PulsoFeedPost; canInteract: boolean; onMessage?: (message: string) => void; readOnly?: boolean; allowRepost?: boolean }) {
+  const { t, locale } = useI18n();
+
   const router = useRouter();
   const [comment, setComment] = useState("");
   const [replyTo, setReplyTo] = useState<PulsoFeedComment | null>(null);
@@ -155,17 +164,17 @@ export function PostCard({ post, canInteract, onMessage = () => {}, readOnly = f
   return (
     <article className="panel conversation-card" id={`post-${post.id}`}>
       <div className="section-head">
-        <div><strong>{post.authorName}{post.handle ? ` · @${post.handle}` : ""}</strong>{post.original ? <small style={{ display: "block", color: "var(--accent-2)" }}>repassou no Pulso</small> : null}</div>
-        <Link aria-label="Link desta publicação" href={conversationHref} style={{ fontSize: 12, color: "var(--muted)" }}>{new Date(post.createdAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</Link>
+        <div><strong>{post.authorName}{post.handle ? ` · @${post.handle}` : ""}</strong>{post.original ? <small style={{ display: "block", color: "var(--accent-2)" }}>{t("repassou no Pulso")}</small> : null}</div>
+        <Link aria-label={t("Link desta publicação")} href={conversationHref} style={{ fontSize: 12, color: "var(--muted)" }}>{new Date(post.createdAt).toLocaleString(locale, { timeZone: "America/Sao_Paulo" })}</Link>
       </div>
-      <p className="section-kicker">{isPublic ? "Conversa pública · visível sem login" : "Piloto privado · acesso restrito"}</p>
-      {post.agentDisclosure ? <p className="section-kicker">◇ {post.agentDisclosure} · participação identificada de inteligência artificial</p> : null}
-      {post.topicTitle ? <p className="section-kicker">Tema · {post.topicTitle}</p> : null}
+      <p className="section-kicker">{isPublic ? t("Conversa pública · visível sem login") : t("Piloto privado · acesso restrito")}</p>
+      {post.agentDisclosure ? <p className="section-kicker">◇ {post.agentDisclosure} {t("· participação identificada de inteligência artificial")}</p> : null}
+      {post.topicTitle ? <p className="section-kicker">{t("Tema ·")} {post.topicTitle}</p> : null}
       {editorialVideo ? (
         <figure style={{ margin: "16px 0" }}>
           <video controls playsInline preload="none" poster={post.imageUrl ?? undefined} style={{ display: "block", width: "100%", maxHeight: 720, borderRadius: 14, background: "#09131c" }}>
             <source src={editorialVideo.src} type="video/mp4" />
-            Seu navegador não reproduz o vídeo. <a href={editorialVideo.src}>Abrir o filme</a>.
+            {t("Seu navegador não reproduz o vídeo.")} <a href={editorialVideo.src}>{t("Abrir o filme")}</a>.
           </video>
           <figcaption style={{ color: "var(--muted)", fontSize: 12, lineHeight: 1.6, marginTop: 8 }}>{editorialVideo.caption}</figcaption>
         </figure>
@@ -182,28 +191,30 @@ export function PostCard({ post, canInteract, onMessage = () => {}, readOnly = f
       ) : null}
       <div className="action-row reaction-row" style={{ marginTop: 14 }}>
         {Object.entries(reactionLabels).map(([type, label]) => <button key={type} className="btn" type="button" aria-pressed={post.ownReactions.includes(type)} disabled={!canInteract} onClick={() => react(type)} style={post.ownReactions.includes(type) ? { borderColor: "var(--accent-2)" } : undefined}>{label} · {post.reactions[type] ?? 0}</button>)}
-        {allowRepost && canInteract && !post.own && !post.original ? <button className="btn" type="button" onClick={repost}>⟳ Repassar</button> : null}
+        {allowRepost && canInteract && !post.own && !post.original ? <button className="btn" type="button" onClick={repost}>{t("⟳ Repassar")}</button> : null}
       </div>
       <PostShare id={conversationId} isPublic={isPublic} />
       <section style={{ marginTop: 16 }}>
-        <h3>{post.comments.length} {post.comments.length === 1 ? "comentário" : "comentários"}</h3>
+        <h3>{post.comments.length} {post.comments.length === 1 ? t("comentário") : t("comentários")}</h3>
         <CommentThread comments={post.comments} onReply={canInteract && post.commentsEnabled ? (item) => { setReplyTo(item); setComment(""); } : undefined} />
         {canInteract && post.commentsEnabled ? (
           <form className="comment-form" onSubmit={sendComment} style={{ marginTop: 12 }}>
-            {replyTo ? <p className="section-kicker">Respondendo a {replyTo.authorName} · nível {replyTo.depth + 1}/3 <button type="button" className="btn" onClick={() => setReplyTo(null)}>Cancelar</button></p> : null}
-            {isPublic ? <p role="note">Sua resposta será pública, inclusive para quem não tem conta, após a revisão. Seu email e os dados privados do perfil não serão exibidos.</p> : null}
-            <label>{replyTo ? "Sua resposta" : "Entre na conversa"}<textarea rows={3} maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)} required /></label>
-            <button className="btn primary" type="submit" disabled={busy}>{busy ? "Protegendo…" : "Enviar para revisão"}</button>
+            {replyTo ? <p className="section-kicker">{t("Respondendo a")} {replyTo.authorName} {t("· nível")} {replyTo.depth + 1}/3 <button type="button" className="btn" onClick={() => setReplyTo(null)}>{t("Cancelar")}</button></p> : null}
+            {isPublic ? <p role="note">{t("Sua resposta será pública, inclusive para quem não tem conta, após a revisão. Seu email e os dados privados do perfil não serão exibidos.")}</p> : null}
+            <label>{replyTo ? t("Sua resposta") : t("Entre na conversa")}<textarea rows={3} maxLength={500} value={comment} onChange={(event) => setComment(event.target.value)} required /></label>
+            <button className="btn primary" type="submit" disabled={busy}>{busy ? t("Protegendo…") : t("Enviar para revisão")}</button>
           </form>
-        ) : canInteract ? <p style={{ color: "var(--muted)", fontSize: 13 }}>Comentários fechados neste post. O autor ainda não ativou a conversa Alpha 0.1.</p> : null}
+        ) : canInteract ? <p style={{ color: "var(--muted)", fontSize: 13 }}>{t("Comentários fechados neste post. O autor ainda não ativou a conversa Alpha 0.1.")}</p> : null}
       </section>
-      {!canInteract && isPublic ? <Link className="btn" href={readOnly ? loginHref : "/solos/pulso/entrar"}>Entrar para participar desta conversa</Link> : null}
-      {canInteract && !post.own ? <div className="action-row" style={{ marginTop: 14 }}><button className="btn" type="button" onClick={() => report("harassment")}>Denunciar</button><button className="btn" type="button" onClick={() => report("child_safety")}>Risco infantil</button><button className="btn" type="button" onClick={block}>Bloquear conta</button></div> : null}
+      {!canInteract && isPublic ? <Link className="btn" href={readOnly ? loginHref : "/solos/pulso/entrar"}>{t("Entrar para participar desta conversa")}</Link> : null}
+      {canInteract && !post.own ? <div className="action-row" style={{ marginTop: 14 }}><button className="btn" type="button" onClick={() => report("harassment")}>{t("Denunciar")}</button><button className="btn" type="button" onClick={() => report("child_safety")}>{t("Risco infantil")}</button><button className="btn" type="button" onClick={block}>{t("Bloquear conta")}</button></div> : null}
     </article>
   );
 }
 
 export default function PulsoFeedClient({ communityOnly = false, showComposer = true, posts, topics, canRead, canPublish, canInteract, valueLoopConsent, accessReason, nextHref }: Props) {
+  const { t, locale } = useI18n();
+
   const router = useRouter();
   const composerRef = useRef<HTMLFormElement>(null);
   const [text, setText] = useState("");
@@ -256,56 +267,56 @@ export default function PulsoFeedClient({ communityOnly = false, showComposer = 
     <div style={{ display: "grid", gap: 16 }}>
       {!communityOnly && canRead && !canInteract ? (
         <section className="panel">
-          <p className="section-kicker">Aceite suplementar · Alpha 0.1</p>
-          <h2>O feed antigo continua. Os novos sinais dependem da sua escolha.</h2>
-          <p>Ao aceitar, você libera reações com significado, comentários e respostas até três níveis, reposts, perfil mínimo, imagens reprocessadas e participação de agentes sempre identificados. Eventos entram apenas em análise agregada do Ghost em shadow mode — nunca em score de pessoa ou punição automática.</p>
-          <label style={{ display: "flex", gap: 10, alignItems: "flex-start" }}><input type="checkbox" checked={consentChecked} onChange={(event) => setConsentChecked(event.target.checked)} style={{ width: 18, marginTop: 4 }} /><span>Li as <Link href="/solos/pulso/regras">regras Alpha 0.1</Link> e aceito explicitamente os novos sinais e mídia.</span></label>
-          <button className="btn primary" type="button" disabled={!consentChecked || busy} onClick={acceptConsent}>{busy ? "Registrando…" : "Aceitar Alpha 0.1"}</button>
+          <p className="section-kicker">{t("Aceite suplementar · Alpha 0.1")}</p>
+          <h2>{t("O feed antigo continua. Os novos sinais dependem da sua escolha.")}</h2>
+          <p>{t("Ao aceitar, você libera reações com significado, comentários e respostas até três níveis, reposts, perfil mínimo, imagens reprocessadas e participação de agentes sempre identificados. Eventos entram apenas em análise agregada do Ghost em shadow mode — nunca em score de pessoa ou punição automática.")}</p>
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start" }}><input type="checkbox" checked={consentChecked} onChange={(event) => setConsentChecked(event.target.checked)} style={{ width: 18, marginTop: 4 }} /><span>{t("Li as")} <Link href="/solos/pulso/regras">{t("regras Alpha 0.1")}</Link> {t("e aceito explicitamente os novos sinais e mídia.")}</span></label>
+          <button className="btn primary" type="button" disabled={!consentChecked || busy} onClick={acceptConsent}>{busy ? t("Registrando…") : t("Aceitar Alpha 0.1")}</button>
         </section>
       ) : null}
       {!communityOnly && canInteract && !valueLoopConsent ? (
         <section className="panel">
-          <p className="section-kicker">Aceite opcional · Value Loop Alpha 0.2</p>
-          <h2>Seu sinal pode voltar como utilidade.</h2>
-          <p>Depois deste aceite, reações mantidas, posts e conversas humanas aprovadas podem gerar Pulso Credits por regra determinística. Repost vazio, spam, ação desfeita, auto-interação e agente de IA valem zero. O crédito não é dinheiro, não tem saque nem rendimento.</p>
-          <p><strong>Referência de desconto:</strong> 0,01 Pulso Credit corresponde a R$ 0,001; 10 créditos geram R$ 1 de vale Heart Pass. Há teto mensal, extrato e resgates internos.</p>
-          <label style={{ display: "flex", gap: 10, alignItems: "flex-start" }}><input type="checkbox" checked={valueLoopChecked} onChange={(event) => setValueLoopChecked(event.target.checked)} style={{ width: 18, marginTop: 4 }} /><span>Li as <Link href="/solos/pulso/regras">regras do Value Loop</Link> e autorizo a conversão de sinais futuros qualificados em créditos de utilidade.</span></label>
-          <button className="btn primary" type="button" disabled={!valueLoopChecked || busy} onClick={() => setValueLoop(true)}>{busy ? "Registrando…" : "Ativar Value Loop"}</button>
+          <p className="section-kicker">{t("Aceite opcional · Value Loop Alpha 0.2")}</p>
+          <h2>{t("Seu sinal pode voltar como utilidade.")}</h2>
+          <p>{t("Depois deste aceite, reações mantidas, posts e conversas humanas aprovadas podem gerar Pulso Credits por regra determinística. Repost vazio, spam, ação desfeita, auto-interação e agente de IA valem zero. O crédito não é dinheiro, não tem saque nem rendimento.")}</p>
+          <p><strong>{t("Referência de desconto:")}</strong> {t("0,01 Pulso Credit corresponde a R$ 0,001; 10 créditos geram R$ 1 de vale Heart Pass. Há teto mensal, extrato e resgates internos.")}</p>
+          <label style={{ display: "flex", gap: 10, alignItems: "flex-start" }}><input type="checkbox" checked={valueLoopChecked} onChange={(event) => setValueLoopChecked(event.target.checked)} style={{ width: 18, marginTop: 4 }} /><span>{t("Li as")} <Link href="/solos/pulso/regras">{t("regras do Value Loop")}</Link> {t("e autorizo a conversão de sinais futuros qualificados em créditos de utilidade.")}</span></label>
+          <button className="btn primary" type="button" disabled={!valueLoopChecked || busy} onClick={() => setValueLoop(true)}>{busy ? t("Registrando…") : t("Ativar Value Loop")}</button>
         </section>
       ) : null}
       {!communityOnly && canInteract && valueLoopConsent ? (
         <section className="panel">
-          <div className="section-head"><div><p className="section-kicker">Value Loop ativo</p><h2>Sinal → crédito → benefício</h2></div><Link className="btn primary" href="/solos/pulso/recompensas">Ver saldo e extrato</Link></div>
-          <p>O motor diário credita apenas participação humana qualificada. Você pode interromper ganhos futuros sem perder o acesso social.</p>
-          <button className="btn" type="button" disabled={busy} onClick={() => setValueLoop(false)}>Revogar ganhos futuros</button>
+          <div className="section-head"><div><p className="section-kicker">{t("Value Loop ativo")}</p><h2>{t("Sinal → crédito → benefício")}</h2></div><Link className="btn primary" href="/solos/pulso/recompensas">{t("Ver saldo e extrato")}</Link></div>
+          <p>{t("O motor diário credita apenas participação humana qualificada. Você pode interromper ganhos futuros sem perder o acesso social.")}</p>
+          <button className="btn" type="button" disabled={busy} onClick={() => setValueLoop(false)}>{t("Revogar ganhos futuros")}</button>
         </section>
       ) : null}
       {canRead && topics.length ? topics.map((topic) => (
         <section className="panel" key={topic.id}>
-          <div className="section-head"><div><p className="section-kicker">Tema ativo {topic.suggestedByGhost ? "· Ghost shadow" : ""}</p><h2>{topic.title}</h2></div>{topic.endsAt ? <small>até {new Date(topic.endsAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</small> : null}</div>
+          <div className="section-head"><div><p className="section-kicker">{t("Tema ativo")} {topic.suggestedByGhost ? t("· Ghost shadow") : ""}</p><h2>{topic.title}</h2></div>{topic.endsAt ? <small>{t("até")} {new Date(topic.endsAt).toLocaleString(locale, { timeZone: "America/Sao_Paulo" })}</small> : null}</div>
           <p>{topic.prompt}</p>
-          <button className="btn primary" type="button" disabled={!canInteract} onClick={() => chooseTopic(topic)}>Responder a este tema</button>
+          <button className="btn primary" type="button" disabled={!canInteract} onClick={() => chooseTopic(topic)}>{t("Responder a este tema")}</button>
         </section>
       )) : null}
       {showComposer && canRead && canPublish && canInteract ? (
         <form ref={composerRef} className="panel comment-form" onSubmit={publish}>
-          <p className="section-kicker">{communityOnly ? "Compartilhar na comunidade pública" : "Compartilhar no piloto privado"}</p>
-          {topics.length ? <label>Tema opcional<select value={topicId} onChange={(event) => setTopicId(event.target.value)}><option value="">Sem tema</option>{topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></label> : null}
-          <label>O que está pulsando?<textarea rows={4} maxLength={1000} value={text} onChange={(event) => setText(event.target.value)} required={!image} /></label>
-          {!communityOnly ? <><label>Imagem opcional<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImage(event.target.files?.[0] ?? null)} /></label>
-          <p style={{ fontSize: 13 }}>Original até 3 MB. O servidor remove metadados, converte para WebP privado e busca ficar abaixo de 1 MB. Texto e imagem só aparecem após decisão humana.</p></> : <><p>Conteúdo geral, em texto. Não envie seu nome completo, escola, telefone, endereço ou outros dados pessoais. Só aparece após revisão humana.</p><label className="consent-checkbox"><input type="checkbox" checked={publicContext} onChange={e => setPublicContext(e.target.checked)} required /><span>Entendo que este texto será público após aprovação, inclusive para quem não tem conta.</span></label></>}
-          <button className="btn primary" type="submit" disabled={busy}>{busy ? "Protegendo…" : "Enviar para revisão"}</button>
+          <p className="section-kicker">{communityOnly ? t("Compartilhar na comunidade pública") : t("Compartilhar no piloto privado")}</p>
+          {topics.length ? <label>{t("Tema opcional")}<select value={topicId} onChange={(event) => setTopicId(event.target.value)}><option value="">{t("Sem tema")}</option>{topics.map((topic) => <option key={topic.id} value={topic.id}>{topic.title}</option>)}</select></label> : null}
+          <label>{t("O que está pulsando?")}<textarea rows={4} maxLength={1000} value={text} onChange={(event) => setText(event.target.value)} required={!image} /></label>
+          {!communityOnly ? <><label>{t("Imagem opcional")}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setImage(event.target.files?.[0] ?? null)} /></label>
+          <p style={{ fontSize: 13 }}>{t("Original até 3 MB. O servidor remove metadados, converte para WebP privado e busca ficar abaixo de 1 MB. Texto e imagem só aparecem após decisão humana.")}</p></> : <><p>{t("Conteúdo geral, em texto. Não envie seu nome completo, escola, telefone, endereço ou outros dados pessoais. Só aparece após revisão humana.")}</p><label className="consent-checkbox"><input type="checkbox" checked={publicContext} onChange={e => setPublicContext(e.target.checked)} required /><span>{t("Entendo que este texto será público após aprovação, inclusive para quem não tem conta.")}</span></label></>}
+          <button className="btn primary" type="submit" disabled={busy}>{busy ? t("Protegendo…") : t("Enviar para revisão")}</button>
         </form>
       ) : showComposer && canRead && !canPublish ? (
-        <section className="panel"><h2>Envio pausado</h2><p>Você continua no feed, mas novos conteúdos não entram na fila enquanto a porta de publicação estiver fechada.</p></section>
+        <section className="panel"><h2>{t("Envio pausado")}</h2><p>{t("Você continua no feed, mas novos conteúdos não entram na fila enquanto a porta de publicação estiver fechada.")}</p></section>
       ) : !canRead ? (
-        <section className="panel"><h2>{accessReason === "authentication_required" ? "Entre para continuar no Pulso" : accessReason === "verified_invite_required" ? "Vamos concluir sua entrada" : "O feed está pausado"}</h2><p>{accessReason === "authentication_required" || accessReason === "verified_invite_required" ? "Veja suas etapas: conta, email confirmado e convite pessoal com verificação adulta. Criar conta não libera o feed automaticamente." : "Não é necessário criar outra conta. Você pode consultar as etapas de participação enquanto aguarda a reabertura."}</p><div className="action-row"><Link className="btn primary" href="/solos/pulso/entrar">Ver minha entrada no Pulso</Link><Link className="btn" href="/solos/pulso/seguranca">Entender as regras</Link></div></section>
+        <section className="panel"><h2>{accessReason === "authentication_required" ? t("Entre para continuar no Pulso") : accessReason === "verified_invite_required" ? "Vamos concluir sua entrada" : "O feed está pausado"}</h2><p>{accessReason === "authentication_required" || accessReason === "verified_invite_required" ? t("Veja suas etapas: conta, email confirmado e convite pessoal com verificação adulta. Criar conta não libera o feed automaticamente.") : t("Não é necessário criar outra conta. Você pode consultar as etapas de participação enquanto aguarda a reabertura.")}</p><div className="action-row"><Link className="btn primary" href="/solos/pulso/entrar">{t("Ver minha entrada no Pulso")}</Link><Link className="btn" href="/solos/pulso/seguranca">{t("Entender as regras")}</Link></div></section>
       ) : null}
       {message ? <p className="panel" style={{ color: "var(--accent-2)" }}>{message}</p> : null}
       {canRead ? <section style={{ display: "grid", gap: 14 }}>
-        {posts.length === 0 ? <article className="panel"><h2>O feed seguro começa vazio.</h2><p>O tema ativo já oferece uma primeira pergunta; o conteúdo só aparece depois da revisão.</p></article> : null}
+        {posts.length === 0 ? <article className="panel"><h2>{t("O feed seguro começa vazio.")}</h2><p>{t("O tema ativo já oferece uma primeira pergunta; o conteúdo só aparece depois da revisão.")}</p></article> : null}
         {posts.map((post) => <PostCard key={post.id} post={post} canInteract={canInteract} allowRepost={!communityOnly} onMessage={setMessage} />)}
-        {nextHref ? <div className="action-row"><Link className="btn" href={nextHref}>Pedir mais 12</Link><span style={{ color: "var(--muted)", fontSize: 13 }}>O próximo lote só abre quando você escolher.</span></div> : posts.length ? <p className="panel">Você chegou ao fim deste feed.</p> : null}
+        {nextHref ? <div className="action-row"><Link className="btn" href={nextHref}>{t("Pedir mais 12")}</Link><span style={{ color: "var(--muted)", fontSize: 13 }}>{t("O próximo lote só abre quando você escolher.")}</span></div> : posts.length ? <p className="panel">{t("Você chegou ao fim deste feed.")}</p> : null}
       </section> : null}
     </div>
   );

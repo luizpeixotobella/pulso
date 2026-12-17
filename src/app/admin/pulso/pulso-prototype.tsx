@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { FormEvent, useMemo, useState } from "react";
 
@@ -91,6 +92,8 @@ function validateOneWord(input: string): { status: ValidationStatus; label: stri
 }
 
 export default function PulsoPrototype() {
+  const { t } = useI18n();
+
   const [posts, setPosts] = useState<PulsePost[]>(seedPosts);
   const [events, setEvents] = useState<SignalEvent[]>([
     {
@@ -207,67 +210,67 @@ export default function PulsoPrototype() {
       <section className="panel">
         <div className="section-head">
           <div>
-            <p className="section-kicker">Tema ativo</p>
-            <h2>Trabalho invisível</h2>
+            <p className="section-kicker">{t("Tema ativo")}</p>
+            <h2>{t("Trabalho invisível")}</h2>
           </div>
-          <span style={{ color: "var(--accent-2)", fontSize: 13 }}>Piloto fechado SolOS</span>
+          <span style={{ color: "var(--accent-2)", fontSize: 13 }}>{t("Piloto fechado SolOS")}</span>
         </div>
         <p>
-          Pergunta: quando uma IA trabalha junto com você, qual palavra define o valor que continua humano?
+          {t("Pergunta: quando uma IA trabalha junto com você, qual palavra define o valor que continua humano?")}
         </p>
         <form onSubmit={submitOneWord} className="comment-form">
           <label>
-            Resposta com uma palavra
+            {t("Resposta com uma palavra")}
             <input
               value={oneWord}
               onChange={(event) => setOneWord(event.target.value)}
-              placeholder="ex.: criterio"
+              placeholder={t("ex.: criterio")}
               maxLength={40}
             />
           </label>
           <button className="btn primary" type="submit">
-            Registrar resposta
+            {t("Registrar resposta")}
           </button>
         </form>
         {lastValidation ? (
           <p style={{ marginBottom: 0 }}>
-            Status: <strong>{lastValidation.label}</strong> · {lastValidation.reason}
+            {t("Status:")} <strong>{lastValidation.label}</strong> · {lastValidation.reason}
           </p>
         ) : null}
       </section>
 
       <section className="grid">
         <article className="panel">
-          <p className="section-kicker">Sinais</p>
+          <p className="section-kicker">{t("Sinais")}</p>
           <h3>{metrics.interactions}</h3>
-          <p>interações captadas no protótipo</p>
+          <p>{t("interações captadas no protótipo")}</p>
         </article>
         <article className="panel">
-          <p className="section-kicker">Palavra</p>
+          <p className="section-kicker">{t("Palavra")}</p>
           <h3>{metrics.validResponses}</h3>
-          <p>respostas válidas na amostra principal</p>
+          <p>{t("respostas válidas na amostra principal")}</p>
         </article>
         <article className="panel">
-          <p className="section-kicker">Revisão</p>
+          <p className="section-kicker">{t("Revisão")}</p>
           <h3>{metrics.secondaryResponses}</h3>
-          <p>tokens longos em fila secundária</p>
+          <p>{t("tokens longos em fila secundária")}</p>
         </article>
         <article className="panel">
-          <p className="section-kicker">Vídeo</p>
+          <p className="section-kicker">{t("Vídeo")}</p>
           <h3>{metrics.video3s}</h3>
-          <p>visualizações qualificadas de 3 segundos</p>
+          <p>{t("visualizações qualificadas de 3 segundos")}</p>
         </article>
       </section>
 
       <section className="panel">
-        <h2>Novo post do piloto</h2>
+        <h2>{t("Novo post do piloto")}</h2>
         <form onSubmit={submitPost} className="comment-form">
           <label>
-            Texto
+            {t("Texto")}
             <textarea value={draftPost} onChange={(event) => setDraftPost(event.target.value)} rows={4} maxLength={500} />
           </label>
           <label>
-            URL ou identificador de vídeo
+            {t("URL ou identificador de vídeo")}
             <input
               value={draftVideo}
               onChange={(event) => setDraftVideo(event.target.value)}
@@ -275,7 +278,7 @@ export default function PulsoPrototype() {
             />
           </label>
           <button className="btn primary" type="submit">
-            Publicar no protótipo
+            {t("Publicar no protótipo")}
           </button>
         </form>
       </section>
@@ -286,7 +289,7 @@ export default function PulsoPrototype() {
             <article key={post.id} className="panel">
               <div className="section-head">
                 <div>
-                  <p className="section-kicker">{post.mediaType === "video" ? "Post com vídeo" : "Post"}</p>
+                  <p className="section-kicker">{post.mediaType === "video" ? t("Post com vídeo") : t("Post")}</p>
                   <h3>{post.author}</h3>
                 </div>
                 <span style={{ color: "var(--muted)", fontSize: 13 }}>{post.id}</span>
@@ -307,40 +310,40 @@ export default function PulsoPrototype() {
                   }}
                 >
                   <div>
-                    <strong>Vídeo do piloto</strong>
+                    <strong>{t("Vídeo do piloto")}</strong>
                     <p style={{ marginBottom: 0, wordBreak: "break-word" }}>{post.mediaUrl}</p>
                   </div>
                 </div>
               ) : null}
               <div className="action-row">
                 <button className="btn" type="button" onClick={() => likePost(post.id)}>
-                  Curtir · {post.likes}
+                  {t("Curtir ·")} {post.likes}
                 </button>
                 {post.mediaType === "video" ? (
                   <>
                     <button className="btn" type="button" onClick={() => clickVideo(post.id)}>
-                      Clique no vídeo
+                      {t("Clique no vídeo")}
                     </button>
                     <button className="btn" type="button" onClick={() => markThreeSeconds(post.id)}>
-                      3s vistos · {post.views3s}
+                      {t("3s vistos ·")} {post.views3s}
                     </button>
                   </>
                 ) : null}
               </div>
               <form onSubmit={(event) => commentPost(event, post.id)} className="comment-form">
                 <label>
-                  Comentário
+                  {t("Comentário")}
                   <input
                     value={commentDrafts[post.id] ?? ""}
                     onChange={(event) =>
                       setCommentDrafts((current) => ({ ...current, [post.id]: event.target.value }))
                     }
-                    placeholder="registrar comentário"
+                    placeholder={t("registrar comentário")}
                     maxLength={240}
                   />
                 </label>
                 <button className="btn" type="submit">
-                  Comentar · {post.comments}
+                  {t("Comentar ·")} {post.comments}
                 </button>
               </form>
             </article>
@@ -348,8 +351,8 @@ export default function PulsoPrototype() {
         </div>
 
         <aside className="panel">
-          <p className="section-kicker">Event stream</p>
-          <h2>Dados captados</h2>
+          <p className="section-kicker">{t("Event stream")}</p>
+          <h2>{t("Dados captados")}</h2>
           <div style={{ display: "grid", gap: 10, marginTop: 12 }}>
             {events.slice(0, 12).map((event) => (
               <article key={event.id} className="comment-card">

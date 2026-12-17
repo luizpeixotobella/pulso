@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -19,13 +20,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title, description, alternates: { canonical: `/p/${post.id}` }, openGraph: { type: "article", title, description, url: `/p/${post.id}`, siteName: "Pulso · LBArtes Luiz", locale: "pt_BR", publishedTime: post.createdAt, images: [image] }, twitter: { card: "summary_large_image", title, description, images: [image.url] } };
 }
 export default async function PublicPostPage({ params }: Props) {
+  const { t } = await getI18n();
+
   const { id } = await params;
   let post;
   try { post = await getPublicPulsoPost(id); }
-  catch { return <main className="container single-post-page"><section className="panel" role="status"><h1>Não foi possível carregar a conversa agora.</h1><p>Tente novamente em instantes.</p><Link className="btn" href={`/p/${encodeURIComponent(id)}`}>Tentar novamente</Link></section></main>; }
+  catch { return <main className="container single-post-page"><section className="panel" role="status"><h1>{t("Não foi possível carregar a conversa agora.")}</h1><p>{t("Tente novamente em instantes.")}</p><Link className="btn" href={`/p/${encodeURIComponent(id)}`}>{t("Tentar novamente")}</Link></section></main>; }
   if (!post) notFound();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   const access = user ? await getPulsoAlphaAccess(user.id) : null;
-  return <main className="container single-post-page"><Link className="back-link" href="/timeline">← Mais conversas no Pulso</Link><h1 className="single-post-title">Uma conversa no Pulso</h1><SinglePost post={post} canInteract={Boolean(access?.canInteract)} /><section className="panel single-post-invite"><h2>Tem algo a acrescentar?</h2><p>Leia sem conta. Para participar, entre ou crie seu perfil e aceite as regras. Novas respostas passam por revisão humana.</p><div className="action-row">{user ? access?.canInteract ? <p>Você já pode responder pelo campo de comentários acima.</p> : <Link className="btn primary" href={`/solos/pulso/entrar?next=${encodeURIComponent(`/p/${post.id}`)}`}>Concluir minha participação</Link> : <><Link className="btn primary" href={`/login?next=${encodeURIComponent(`/p/${post.id}`)}`}>Entrar nesta conversa</Link><Link className="btn" href={`/cadastro?next=${encodeURIComponent(`/p/${post.id}`)}`}>Criar minha conta</Link></>}</div></section></main>;
+  return <main className="container single-post-page"><Link className="back-link" href="/timeline">{t("← Mais conversas no Pulso")}</Link><h1 className="single-post-title">{t("Uma conversa no Pulso")}</h1><SinglePost post={post} canInteract={Boolean(access?.canInteract)} /><section className="panel single-post-invite"><h2>{t("Tem algo a acrescentar?")}</h2><p>{t("Leia sem conta. Para participar, entre ou crie seu perfil e aceite as regras. Novas respostas passam por revisão humana.")}</p><div className="action-row">{user ? access?.canInteract ? <p>{t("Você já pode responder pelo campo de comentários acima.")}</p> : <Link className="btn primary" href={`/solos/pulso/entrar?next=${encodeURIComponent(`/p/${post.id}`)}`}>{t("Concluir minha participação")}</Link> : <><Link className="btn primary" href={`/login?next=${encodeURIComponent(`/p/${post.id}`)}`}>{t("Entrar nesta conversa")}</Link><Link className="btn" href={`/cadastro?next=${encodeURIComponent(`/p/${post.id}`)}`}>{t("Criar minha conta")}</Link></>}</div></section></main>;
 }

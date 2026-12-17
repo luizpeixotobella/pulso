@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 import Link from "next/link";
 import { safeAuthNext } from "@/lib/auth-next";
 import { useState } from "react";
@@ -6,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { COMMUNITY_NOTICE } from "@/lib/pulso-community-policy";
 
 export default function CommunityJoin({ nextPath = "/solos/pulso/feed" }: { nextPath?: string }) {
+  const { t } = useI18n();
+
   const router = useRouter();
   const [accepted, setAccepted] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -24,8 +27,8 @@ export default function CommunityJoin({ nextPath = "/solos/pulso/feed" }: { next
     finally { setBusy(false); }
   }
   return <div>
-    <label className="consent-checkbox"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} /><span>{COMMUNITY_NOTICE} <Link href="/solos/pulso/regras">Ler regras</Link> · <Link href="/privacy-policy">Privacidade</Link></span></label>
-    <button type="button" className="btn primary" disabled={!accepted || busy} onClick={join}>{busy ? "Registrando…" : "Aceitar e entrar na comunidade"}</button>
+    <label className="consent-checkbox"><input type="checkbox" checked={accepted} onChange={e => setAccepted(e.target.checked)} /><span>{t(COMMUNITY_NOTICE)} <Link href="/solos/pulso/regras">{t("Ler regras")}</Link> · <Link href="/privacy-policy">{t("Privacidade")}</Link></span></label>
+    <button type="button" className="btn primary" disabled={!accepted || busy} onClick={join}>{busy ? t("Registrando…") : t("Aceitar e entrar na comunidade")}</button>
     {error ? <p role="alert">{error}</p> : null}
   </div>;
 }

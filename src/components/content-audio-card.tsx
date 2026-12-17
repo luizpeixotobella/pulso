@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 type ContentAudioCardProps = {
   title: string;
   description: string;
@@ -6,13 +7,15 @@ type ContentAudioCardProps = {
   type?: string;
 };
 
-export default function ContentAudioCard({
+export default async function ContentAudioCard({
   title,
   description,
   src,
   label = "Experiência em áudio",
   type = "audio/mpeg",
 }: ContentAudioCardProps) {
+  const { t } = await getI18n();
+
   return (
     <aside
       style={{
@@ -48,10 +51,10 @@ export default function ContentAudioCard({
       <p style={{ margin: "0 0 12px", color: "var(--muted)" }}>{description}</p>
       <audio controls preload="metadata" style={{ width: "100%" }}>
         <source src={src} type={type} />
-        Seu navegador não suporta reprodução de áudio.
+        {t("Seu navegador não suporta reprodução de áudio.")}
       </audio>
       <p style={{ margin: "10px 0 0", color: "var(--muted)", fontSize: 12 }}>
-        Roteiro e edição LBArtes × Luigi · voz neural Kokoro-82M · português brasileiro
+        {t("Roteiro e edição LBArtes × Luigi · voz neural Kokoro-82M · português brasileiro")}
       </p>
     </aside>
   );

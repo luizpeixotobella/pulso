@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -18,6 +19,8 @@ const defaults: Preferences = {
 };
 
 export default function PulsoNotificationBell() {
+  const { t, locale } = useI18n();
+
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [preferences, setPreferences] = useState<Preferences>(defaults);
@@ -73,7 +76,7 @@ export default function PulsoNotificationBell() {
       setPreferences(merged);
       return true;
     } catch {
-      setMessage("Não foi possível salvar a preferência. Tente novamente.");
+      setMessage(t("Não foi possível salvar a preferência. Tente novamente."));
       return false;
     } finally {
       setBusy(false);
@@ -117,32 +120,32 @@ export default function PulsoNotificationBell() {
 
   return (
     <span style={{ position: "relative", display: "inline-flex" }}>
-      <button className="btn" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={`Notificações do Pulso: ${unread} não lidas`}>
+      <button className="btn" type="button" onClick={() => setOpen((value) => !value)} aria-expanded={open} aria-label={`${t("Notificações do Pulso:")} ${unread} ${t("não lidas")}`}>
         🔔{unread ? ` ${unread}` : ""}
       </button>
       {open ? (
         <section className="panel" style={{ position: "absolute", right: 0, top: "calc(100% + 8px)", zIndex: 50, width: "min(390px, 88vw)", maxHeight: "70vh", overflow: "auto", textAlign: "left" }}>
-          <div className="section-head"><strong>Notificações do Pulso</strong>{unread ? <button className="btn" type="button" onClick={markAllRead}>Marcar lidas</button> : null}</div>
+          <div className="section-head"><strong>{t("Notificações do Pulso")}</strong>{unread ? <button className="btn" type="button" onClick={markAllRead}>{t("Marcar lidas")}</button> : null}</div>
           <div style={{ display: "grid", gap: 8, marginTop: 10 }}>
             {items.length ? items.map((item) => (
               <Link key={item.id} href={item.href} onClick={() => setOpen(false)} className="comment-card" style={{ textDecoration: "none", opacity: item.read_at ? .72 : 1 }}>
                 <strong>{item.agent_id ? "◇ " : ""}{item.title}</strong>
                 <span style={{ display: "block", color: "var(--muted)", fontSize: 13 }}>{item.body}</span>
-                <small>{new Date(item.created_at).toLocaleString("pt-BR")}</small>
+                <small>{new Date(item.created_at).toLocaleString(locale)}</small>
               </Link>
-            )) : <p style={{ color: "var(--muted)" }}>Nada novo por aqui.</p>}
+            )) : <p style={{ color: "var(--muted)" }}>{t("Nada novo por aqui.")}</p>}
           </div>
           <hr style={{ borderColor: "var(--stroke)", margin: "16px 0" }} />
-          <p className="section-kicker">Como avisar</p>
+          <p className="section-kicker">{t("Como avisar")}</p>
           {message ? <p role="status">{message}</p> : null}
-          <p style={{ color: "var(--muted)", fontSize: 12 }}>Alertas do navegador funcionam apenas com o site aberto. A permissão é específica deste site; a preferência é compartilhada com sua conta.</p>
+          <p style={{ color: "var(--muted)", fontSize: 12 }}>{t("Alertas do navegador funcionam apenas com o site aberto. A permissão é específica deste site; a preferência é compartilhada com sua conta.")}</p>
           <div style={{ display: "grid", gap: 8 }}>
             <button className="btn" type="button" disabled={busy} onClick={toggleBrowser}>
-              {preferences.browser_enabled ? "Desativar notificações do navegador" : "Permitir notificações neste navegador"}
+              {preferences.browser_enabled ? t("Desativar notificações do navegador") : t("Permitir notificações neste navegador")}
             </button>
             <label style={{ display: "flex", gap: 8, alignItems: "center" }}>
               <input type="checkbox" checked={preferences.email_enabled} disabled={busy} onChange={(event) => void savePreferences({ email_enabled: event.target.checked, email_frequency: event.target.checked ? "daily" : "off" })} />
-              Resumo diário por e-mail
+              {t("Resumo diário por e-mail")}
             </label>
           </div>
         </section>

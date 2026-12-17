@@ -1,3 +1,5 @@
+import { getI18n } from "@/i18n/server";
+import { LanguagePicker, LanguageProvider } from "@/i18n/client";
 import type { Metadata } from "next";
 import "./globals.css";
 import { PulsoHeader, PulsoCredits } from "@/components/pulso-brand";
@@ -50,18 +52,22 @@ const structuredData = {
   ],
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { t, locale, language, clientMessages } = await getI18n();
+
   return (
-    <html lang="pt-BR">
+    <html lang={locale}>
       <body>
+        <LanguageProvider language={language} messages={clientMessages}>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({ ...structuredData, "@graph": structuredData["@graph"].map(item => item["@type"] === "WebSite" ? { ...item, inLanguage: locale } : item) }).replace(/</g, "\\u003c") }}
         />
-        <a className="skip-link" href="#pulso-content">Pular para o conteúdo</a>
+        <a className="skip-link" href="#pulso-content">{t("Pular para o conteúdo")}</a>
         <PulsoHeader />
         <div id="pulso-content">{children}</div>
         <div className="container"><PulsoCredits /></div>
+        </LanguageProvider>
       </body>
     </html>
   );

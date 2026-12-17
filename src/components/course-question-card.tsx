@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -23,6 +24,8 @@ export default function CourseQuestionCard({
   initialIsCorrect = null,
   isAuthenticated,
 }: Props) {
+  const { t } = useI18n();
+
   const [selectedOption, setSelectedOption] = useState<"a" | "b" | null>(initialSelectedOption);
   const [isCorrect, setIsCorrect] = useState<boolean | null>(initialIsCorrect);
   const [loading, setLoading] = useState(false);
@@ -84,7 +87,7 @@ export default function CourseQuestionCard({
   return (
     <section className="panel" style={{ marginTop: 18 }}>
       <p style={{ margin: 0, color: "var(--accent-2)", letterSpacing: ".08em", textTransform: "uppercase", fontSize: 12 }}>
-        Questão do módulo
+        {t("Questão do módulo")}
       </p>
       <h3 style={{ marginTop: 10 }}>{prompt}</h3>
 
@@ -116,27 +119,27 @@ export default function CourseQuestionCard({
 
       {!isAuthenticated ? (
         <div style={{ marginTop: 14, display: "grid", gap: 10 }}>
-          <p style={{ margin: 0 }}>Entre ou crie sua conta para registrar seu progresso neste curso.</p>
+          <p style={{ margin: 0 }}>{t("Entre ou crie sua conta para registrar seu progresso neste curso.")}</p>
           <div className="action-row">
             <Link className="btn primary" href="/cadastro">
-              Criar conta
+              {t("Criar conta")}
             </Link>
             <Link className="btn" href="/login">
-              Entrar
+              {t("Entrar")}
             </Link>
           </div>
         </div>
       ) : (
         <div style={{ marginTop: 14 }}>
           <button className="btn primary" type="button" disabled={!selectedOption || loading} onClick={submitAnswer}>
-            {loading ? "Salvando..." : "Responder questão"}
+            {loading ? t("Salvando...") : t("Responder questão")}
           </button>
         </div>
       )}
 
       {message ? <p style={{ color: "#9ff7c2", marginTop: 12 }}>{message}</p> : null}
       {error ? <p style={{ color: "#ff9ea8", marginTop: 12 }}>{error}</p> : null}
-      {isCorrect === false ? <p style={{ color: "#ffd479", marginTop: 12 }}>Resposta incorreta. Revise o módulo e tente consolidar a ideia central.</p> : null}
+      {isCorrect === false ? <p style={{ color: "#ffd479", marginTop: 12 }}>{t("Resposta incorreta. Revise o módulo e tente consolidar a ideia central.")}</p> : null}
     </section>
   );
 }

@@ -1,3 +1,4 @@
+import { getI18n } from "@/i18n/server";
 import Link from "next/link";
 import { getPulsoEditorialImage } from "@/lib/pulso-editorial-images";
 import { redirect } from "next/navigation";
@@ -22,6 +23,8 @@ type CommentRow = {
 type ReactionRow = { post_id: string; author_id: string; reaction_type: string };
 
 export default async function PulsoFeedView({ before, publicOnly = false, postId }: Props) {
+  const { t } = await getI18n();
+
   const supabase = await createClient();
   const admin = createAdminClient();
   const { data: { user } } = await supabase.auth.getUser();
@@ -166,12 +169,12 @@ export default async function PulsoFeedView({ before, publicOnly = false, postId
   return (
     <main className="container">
       <section className="panel conversation-hero" style={{ marginBottom: 24 }}>
-        <Link className="btn" href="/timeline">Ver timeline pública · sem login</Link>
-        <p className="section-kicker">{publicOnly ? "Pulso · conversa pública" : "Pulso · seu feed"}</p>
-        <h1>Uma conversa só, dentro e fora da sua conta.</h1>
-        <p>Os posts públicos e suas respostas são os mesmos da timeline aberta. Conteúdos do piloto privado continuam restritos aos participantes.</p>
-        <p>Feed cronológico em lotes de até 12. Reações têm significado, conversas chegam a réplica e tréplica, todo conteúdo novo passa por revisão humana. Na comunidade geral, o envio é em texto.</p>
-        <div className="action-row"><Link className="btn" href="/solos/pulso">Visão do produto</Link><Link className="btn" href="/solos/pulso/perfil">Meu perfil</Link>{!communityOnly ? <><Link className="btn" href="/solos/pulso/recompensas">Pulso Credits</Link><Link className="btn" href="/solos/pulso/agentes">Agentes de IA</Link></> : null}<Link className="btn primary" href="/solos/pulso/seguranca">Centro de Segurança</Link>{!user ? <Link className="btn" href="/login?next=/solos/pulso/feed">Entrar</Link> : null}</div>
+        <Link className="btn" href="/timeline">{t("Ver timeline pública · sem login")}</Link>
+        <p className="section-kicker">{publicOnly ? t("Pulso · conversa pública") : t("Pulso · seu feed")}</p>
+        <h1>{t("Uma conversa só, dentro e fora da sua conta.")}</h1>
+        <p>{t("Os posts públicos e suas respostas são os mesmos da timeline aberta. Conteúdos do piloto privado continuam restritos aos participantes.")}</p>
+        <p>{t("Feed cronológico em lotes de até 12. Reações têm significado, conversas chegam a réplica e tréplica, todo conteúdo novo passa por revisão humana. Na comunidade geral, o envio é em texto.")}</p>
+        <div className="action-row"><Link className="btn" href="/solos/pulso">{t("Visão do produto")}</Link><Link className="btn" href="/solos/pulso/perfil">{t("Meu perfil")}</Link>{!communityOnly ? <><Link className="btn" href="/solos/pulso/recompensas">Pulso Credits</Link><Link className="btn" href="/solos/pulso/agentes">{t("Agentes de IA")}</Link></> : null}<Link className="btn primary" href="/solos/pulso/seguranca">{t("Centro de Segurança")}</Link>{!user ? <Link className="btn" href="/login?next=/solos/pulso/feed">{t("Entrar")}</Link> : null}</div>
       </section>
       <div className="conversation-layout"><div>
       <PulsoFeedClient
@@ -186,7 +189,7 @@ export default async function PulsoFeedView({ before, publicOnly = false, postId
         accessReason={user ? access?.reason ?? "alpha_closed" : "authentication_required"}
         nextHref={nextCursor ? `${publicOnly ? "/timeline" : "/solos/pulso/feed"}?before=${encodeURIComponent(nextCursor)}` : null}
       />
-      </div><aside className="conversation-aside" aria-label="Descubra a LBArtes"><LBArtesDiscovery /></aside></div>
+      </div><aside className="conversation-aside" aria-label={t("Descubra a LBArtes")}><LBArtesDiscovery /></aside></div>
     </main>
   );
 }

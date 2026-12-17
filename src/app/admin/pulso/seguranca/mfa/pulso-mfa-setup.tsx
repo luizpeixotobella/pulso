@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -12,6 +13,8 @@ type TotpEnrollment = {
 };
 
 export default function PulsoMfaSetup({ nextPath }: { nextPath: string }) {
+  const { t } = useI18n();
+
   const router = useRouter();
   const [factorId, setFactorId] = useState<string | null>(null);
   const [enrollment, setEnrollment] = useState<TotpEnrollment | null>(null);
@@ -83,7 +86,7 @@ export default function PulsoMfaSetup({ nextPath }: { nextPath: string }) {
     router.refresh();
   }
 
-  if (loading) return <p>Verificando proteção…</p>;
+  if (loading) return <p>{t("Verificando proteção…")}</p>;
 
   const qrSrc = enrollment
     ? enrollment.qrCode.startsWith("data:image/")
@@ -95,22 +98,22 @@ export default function PulsoMfaSetup({ nextPath }: { nextPath: string }) {
     <div style={{ display: "grid", gap: 16, marginTop: 16 }}>
       {!factorId ? (
         <div className="comment-card">
-          <h2>1. Vincular autenticador</h2>
-          <p>Use Google Authenticator, Microsoft Authenticator, 1Password ou outro app TOTP.</p>
+          <h2>{t("1. Vincular autenticador")}</h2>
+          <p>{t("Use Google Authenticator, Microsoft Authenticator, 1Password ou outro app TOTP.")}</p>
           <button className="btn primary" type="button" onClick={enroll} disabled={submitting}>
-            {submitting ? "Preparando…" : "Gerar QR protegido"}
+            {submitting ? t("Preparando…") : t("Gerar QR protegido")}
           </button>
         </div>
       ) : null}
 
       {enrollment && qrSrc ? (
         <div className="comment-card">
-          <h2>2. Ler o QR</h2>
+          <h2>{t("2. Ler o QR")}</h2>
           {/* O QR contém o segredo TOTP e nunca é enviado ao servidor do CMS. */}
-          <Image src={qrSrc} alt="QR para configurar o autenticador do Pulso" width={240} height={240} unoptimized style={{ background: "#fff", padding: 8, borderRadius: 12 }} />
+          <Image src={qrSrc} alt={t("QR para configurar o autenticador do Pulso")} width={240} height={240} unoptimized style={{ background: "#fff", padding: 8, borderRadius: 12 }} />
           <details style={{ marginTop: 12 }}>
-            <summary>Não consigo ler o QR</summary>
-            <p>Digite manualmente este segredo no autenticador:</p>
+            <summary>{t("Não consigo ler o QR")}</summary>
+            <p>{t("Digite manualmente este segredo no autenticador:")}</p>
             <code style={{ wordBreak: "break-all" }}>{enrollment.secret}</code>
           </details>
         </div>
@@ -118,13 +121,13 @@ export default function PulsoMfaSetup({ nextPath }: { nextPath: string }) {
 
       {factorId ? (
         <form action={verify} className="comment-form">
-          <h2>{enrollment ? "3. Confirmar" : "Confirmar identidade"}</h2>
+          <h2>{enrollment ? t("3. Confirmar") : t("Confirmar identidade")}</h2>
           <label>
-            Código de seis números
+            {t("Código de seis números")}
             <input name="code" inputMode="numeric" pattern="[0-9]{6}" minLength={6} maxLength={6} autoComplete="one-time-code" required />
           </label>
           <button className="btn primary" type="submit" disabled={submitting}>
-            {submitting ? "Confirmando…" : "Desbloquear operação do Pulso"}
+            {submitting ? t("Confirmando…") : t("Desbloquear operação do Pulso")}
           </button>
         </form>
       ) : null}

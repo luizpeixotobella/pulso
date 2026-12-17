@@ -1,4 +1,5 @@
 "use client";
+import { useI18n } from "@/i18n/client";
 
 import { safeAuthNext } from "@/lib/auth-next";
 import { createClient } from "@/lib/supabase/browser";
@@ -6,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 export default function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
+  const { t } = useI18n();
+
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +29,7 @@ export default function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
       router.push(safeAuthNext(nextPath));
       router.refresh();
     } catch {
-      setError("A conexão falhou. Verifique sua internet e tente novamente.");
+      setError(t("A conexão falhou. Verifique sua internet e tente novamente."));
     } finally {
       setLoading(false);
     }
@@ -34,10 +37,10 @@ export default function LoginForm({ nextPath = "/" }: { nextPath?: string }) {
 
   return (
     <form action={onSubmit}>
-      <label>Email<input type="email" name="email" autoComplete="email" required /></label>
-      <label>Senha<input type="password" name="password" autoComplete="current-password" required /></label>
+      <label>{t("Email")}<input type="email" name="email" autoComplete="email" required /></label>
+      <label>{t("Senha")}<input type="password" name="password" autoComplete="current-password" required /></label>
       <button className="btn primary" type="submit" disabled={loading}>
-        {loading ? "Entrando..." : "Entrar"}
+        {loading ? t("Entrando...") : t("Entrar")}
       </button>
       {error ? <p role="alert" style={{ color: "#ff9ea8" }}>{error}</p> : null}
     </form>
