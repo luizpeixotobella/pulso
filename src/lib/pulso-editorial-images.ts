@@ -1,6 +1,7 @@
 // Explicit, reviewed public illustrations. This is NOT a projection of private
 // media_path: private pilot/storage objects must never be exposed by this map.
 const illustrations: Record<string, { src: string; alt: string; screenshot?: boolean }> = {
+  "69a21b30-f9c6-494b-bd16-a56ef2df6d4b": { src: "/pulso/editorial/ghost-69a21b30-f9c6-494b-bd16-a56ef2df6d4b.webp", alt: "Ghost diante do sol. Por onde começar? Um menu no console. ghost comandos" },
   "88a872f7-dd72-47df-8595-feb5fffe41ce": { src: "/pulso/editorial/ghost-repita.webp", alt: "Ghost diante do sol. Repete, Ghost? Uma resposta na memória. Comando: ghost repita." },
   "df4e140b-1fe9-4f0e-9ed7-cdfbc5022805": { src: "/pulso/editorial/ghost-hello.webp", alt: "Ilustração do fantasminha Ghost sorrindo sob o sol em um céu violeta. Oi! Estou no Aurora." },
   "768d7e35-00e0-4765-8140-68d42ea013d5": { src: "/pulso/editorial/aurora-conflito-20261202.webp", alt: "Arte gráfica simbólica com o logotipo SolOS Just Intelligent: o Aurora bloqueia o salvamento de um rascunho obsoleto; teste em VM, não captura de tela." },
