@@ -6,6 +6,7 @@ const illustrations: Record<string, { src: string; alt: string; screenshot?: boo
   "a5984f4f-2666-470c-b8a1-427891efe0cb": { src: "/pulso/editorial/ghost-a5984f4f-2666-470c-b8a1-427891efe0cb.webp", alt: "Ghost diante do sol. Um exemplo Código Sol no console. ghost sol" },
   "dcde8134-584a-45b0-928d-d46cf6367617": { src: "/pulso/editorial/farofa-dcde8134-584a-45b0-928d-d46cf6367617.webp", alt: "Farofa, o cocker preto do Nico, em Miley na Kitnet." },
   "5686fd83-e150-44f5-9a28-6e9c3b1e0c48": { src: "/pulso/editorial/ghost-5686fd83-e150-44f5-9a28-6e9c3b1e0c48.webp", alt: "Ghost diante do sol. E se empatar? O melhor atual fica. ghost explique sol" },
+  "ff388327-5402-40d9-b7ab-d3ba9caebb8d": { src: "/pulso/editorial/ghost-ff388327-5402-40d9-b7ab-d3ba9caebb8d.webp", alt: "Ghost diante do sol. Sete é igual a sete? Sol compara dois valores. sol ==" },
   "88a872f7-dd72-47df-8595-feb5fffe41ce": { src: "/pulso/editorial/ghost-repita.webp", alt: "Ghost diante do sol. Repete, Ghost? Uma resposta na memória. Comando: ghost repita." },
   "df4e140b-1fe9-4f0e-9ed7-cdfbc5022805": { src: "/pulso/editorial/ghost-hello.webp", alt: "Ilustração do fantasminha Ghost sorrindo sob o sol em um céu violeta. Oi! Estou no Aurora." },
   "768d7e35-00e0-4765-8140-68d42ea013d5": { src: "/pulso/editorial/aurora-conflito-20261202.webp", alt: "Arte gráfica simbólica com o logotipo SolOS Just Intelligent: o Aurora bloqueia o salvamento de um rascunho obsoleto; teste em VM, não captura de tela." },
