@@ -11,6 +11,7 @@ const illustrations: Record<string, { src: string; alt: string; screenshot?: boo
   "a73c3ca2-b1c9-4151-ad0a-6cfef264d725": { src: "/pulso/editorial/memoria-a73c3ca2-b1c9-4151-ad0a-6cfef264d725.webp", alt: "Ondas sonoras em fundo violeta. Que música te leva de volta a um lugar?" },
   "33e62585-7ed0-47df-87a3-cd2a564ea127": { src: "/pulso/editorial/ghost-33e62585-7ed0-47df-87a3-cd2a564ea127.webp", alt: "Ghost diante do sol. Quem vence? Teste com 7 e 7. sol choose" },
   "4368a5cc-2c7a-4241-81ae-36d8c2dd1515": { src: "/pulso/editorial/ghost-4368a5cc-2c7a-4241-81ae-36d8c2dd1515.webp", alt: "Ghost Academy: uma risada atras da porta. Fato ou hipotese?" },
+  "30bf37ad-b0cf-4bac-a7fe-11686f188133": { src: "/pulso/editorial/ghost-30bf37ad-b0cf-4bac-a7fe-11686f188133.webp", alt: "Ghost Academy: O primeiro amanhecer do Ghost em 2027" },
   "88a872f7-dd72-47df-8595-feb5fffe41ce": { src: "/pulso/editorial/ghost-repita.webp", alt: "Ghost diante do sol. Repete, Ghost? Uma resposta na memória. Comando: ghost repita." },
   "df4e140b-1fe9-4f0e-9ed7-cdfbc5022805": { src: "/pulso/editorial/ghost-hello.webp", alt: "Ilustração do fantasminha Ghost sorrindo sob o sol em um céu violeta. Oi! Estou no Aurora." },
   "768d7e35-00e0-4765-8140-68d42ea013d5": { src: "/pulso/editorial/aurora-conflito-20261202.webp", alt: "Arte gráfica simbólica com o logotipo SolOS Just Intelligent: o Aurora bloqueia o salvamento de um rascunho obsoleto; teste em VM, não captura de tela." },
